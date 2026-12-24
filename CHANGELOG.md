@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.3 (2026-12-24)
+
+Accounts
+- Login names can be protected by a password, set the first time one is typed for the name.
+  `--passwords required` makes every name carry one; the default is `optional`.
+- The login and bind pages post their forms, so a password is in no address or log line.
+- Five wrong passwords lock a name for a minute.
+- After "log out" in the game the login page is asked for once, not twice.
+- A protected player's game account is only opened for a device that signed in on the login
+  page; the game's own account password alone is no longer enough.
+- `admin password <name> --clear` for a forgotten password; `admin players` shows which names
+  are protected.
+
 ## 1.0.2 (2026-12-24)
 
 Kit (the server itself is unchanged)

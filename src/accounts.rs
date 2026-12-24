@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use axum::body::Bytes;
-use axum::extract::State;
+use axum::extract::{ConnectInfo, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 use serde::{Deserialize, Serialize};
@@ -160,13 +160,32 @@ fn adopt(s: &mut Store, req: &login::AccInfo, sdk_kind: impl Fn(&str) -> Option<
     Some(id)
 }
 
+/// Local rule (specs/startup_and_login.md section 4.9): the game account's password can be worked
+/// out from the user id, so it proves nothing by itself. For a player whose name has a password,
+/// the caller's address must have shown a valid SDK token of that user lately, which only
+/// someone who signed in on the login page has. Players without a password are let through.
+fn device_known(sdk: &Sdk, accname: &str, account_user: Option<&str>, ip: std::net::IpAddr) -> bool {
+    let Some(user) = account_user.or_else(|| accname.strip_suffix("@Ero")) else { return true };
+    !sdk.has_password(user) || sdk.seen_recently(user, ip)
+}
+
 /// `POST ls/acc/auth`, `AccInfo{accname, password}` -> `AuthResponse{token, id}`.
-pub async fn acc_auth(State(acc): State<Accounts>, headers: HeaderMap, body: Bytes) -> Response {
+pub async fn acc_auth(
+    State(acc): State<Accounts>,
+    ConnectInfo(peer): ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
     let req: login::AccInfo = match decode(&headers, &body) {
         Ok(r) => r,
         Err(e) => return e,
     };
     let mut s = acc.store.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let owner = s.accounts.get(&req.accname).map(|a| a.sdk_user.clone());
+    if !device_known(&acc.sdk, &req.accname, owner.as_deref(), peer.ip()) {
+        println!("acc/auth: {} is password protected and this address has not signed in, refused", req.accname);
+        return fail(StatusCode::BAD_REQUEST, "sign in again");
+    }
     if let Some(id) = adopt(&mut s, &req, |u| acc.sdk.user_kind(u)) {
         println!("acc/auth: {} was not known here, now player {id}", req.accname);
     }
@@ -216,13 +235,22 @@ fn bind(
 
 /// `POST ls/acc/binding`, `AccBinding{old, new}` -> `AccResponse{code = 1}` (the client reads only
 /// the HTTP status; on 200 it saves the new name and password). Refused with 400.
-pub async fn acc_binding(State(acc): State<Accounts>, headers: HeaderMap, body: Bytes) -> Response {
+pub async fn acc_binding(
+    State(acc): State<Accounts>,
+    ConnectInfo(peer): ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
     let req: login::AccBinding = match decode(&headers, &body) {
         Ok(r) => r,
         Err(e) => return e,
     };
     let (old, new) = (req.old.unwrap_or_default(), req.new.unwrap_or_default());
     let mut s = acc.store.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if !device_known(&acc.sdk, &new.accname, None, peer.ip()) {
+        println!("acc/binding: {} is password protected and this address has not signed in, refused", new.accname);
+        return fail(StatusCode::BAD_REQUEST, "sign in again");
+    }
     match bind(&mut s, &old, &new, |u| acc.sdk.user_kind(u)) {
         Ok(id) => {
             acc.save(&mut s);

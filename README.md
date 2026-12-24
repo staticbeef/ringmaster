@@ -82,6 +82,7 @@ cargo run --release -- [--port 8443] [--tls ../local/tls] [--data data] [--table
     [--lan-http 8080]
     [--host 127.0.0.1]
     [--login-bg ../local/login_bg.jpg]
+    [--passwords optional|required]
     [--verbose on|off] [--color auto|always|never]
 ```
 
@@ -92,6 +93,14 @@ Terminal and the Windows 10 console, and Linux and macOS terminals with a UTF-8 
 file or a pipe, with `NO_COLOR` set, with `TERM=dumb` or on an old Windows console the same
 text comes out as plain 7-bit ASCII. A window narrower than 70 columns gets a one-line banner.
 `--color always` or `never` overrules the guess. `data/requests.log` is always plain.
+
+A login name can be protected by a password: the first password typed for a name becomes
+its password and is asked for from then on. `--passwords required` makes every name carry one
+(use it when other people can reach the server); the default `optional` leaves names without
+one open. Passwords are stored as Argon2id hashes, five wrong tries lock a name for a minute,
+and for a protected player the login server also wants the device to have signed in on the
+page, since the game's own account password can be worked out from the user id.
+`nuc-server admin password <name> --clear` is the way out of a forgotten password.
 
 The login and bind pages are drawn in the style of the game's own dialogs. `--login-bg` names an
 optional picture (JPEG) shown behind them; it is read from disk per request and is not part of

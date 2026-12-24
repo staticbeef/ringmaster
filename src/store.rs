@@ -351,7 +351,7 @@ pub fn sdk() -> Schema {
         "sdk_state",
         "state_id",
         None,
-        obj(vec![("users", text_map("sdk_users", "name", text())), ("tokens", text_map("sdk_tokens", "token_hash", text())), ("next_id", int()), ("guests", text_set("sdk_guests"))]),
+        obj(vec![("users", text_map("sdk_users", "name", text())), ("tokens", text_map("sdk_tokens", "token_hash", text())), ("next_id", int()), ("guests", text_set("sdk_guests")), ("passwords", text_map("sdk_passwords", "name", text()))]),
     )
 }
 
@@ -466,7 +466,7 @@ mod tests {
         assert!(p.tables.len() > 90, "{} tables", p.tables.len());
         assert_eq!(p.tables[0].name, "players");
         assert_eq!(accounts().tables.len(), 5);
-        assert_eq!(sdk().tables.len(), 4);
+        assert_eq!(sdk().tables.len(), 5);
     }
 
     /// Fills every declared field, reads the result as a real save and writes it out again. A

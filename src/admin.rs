@@ -9,6 +9,7 @@ use crate::sdk::Sdk;
 
 pub const HELP: &str = "admin commands:
   admin players                 list every save
+  admin password <name> --clear take the password off a login name (forgotten password)
   admin export <id> [file]      one save as JSON (to the screen without a file)
   admin import <file>           store a save from JSON, replacing the save with its id
   admin delete <id> --yes       remove a save and its game account
@@ -39,6 +40,21 @@ pub fn run(cmd: &[String], db: &Db, players: &Players, accounts: &Accounts, sdk:
             }
             let users = sdk.list();
             println!("{} login names ({} guests)", users.len(), users.iter().filter(|u| u.2).count());
+            for (name, protected) in sdk.protection() {
+                println!("  {name:<24} {}", if protected { "password" } else { "open (no password)" });
+            }
+            Ok(())
+        }
+        Some("password") => {
+            let name = cmd.get(1).ok_or("give the login name")?;
+            if !cmd.iter().any(|a| a == "--clear") {
+                return Err("add --clear: the password is taken off and the name's devices are signed out; the next password typed for the name on the login page becomes its new one".into());
+            }
+            own(db)?;
+            if !sdk.clear_password(name) {
+                return Err(format!("{name} has no password (or is not a login name)"));
+            }
+            println!("{name}: password removed and devices signed out. Until a new one is typed on the login page, anyone can take the name.");
             Ok(())
         }
         Some("export") => {

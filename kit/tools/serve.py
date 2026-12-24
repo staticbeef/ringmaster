@@ -89,6 +89,8 @@ def main():
     if network:
         if "--lan-http" not in opts:
             opts += ["--lan-http", "8080"]
+        if "--passwords" not in opts:
+            opts += ["--passwords", "required"]  # other people can reach it: every name needs one
         http = opts[opts.index("--lan-http") + 1]
         port = opts[opts.index("--port") + 1] if "--port" in opts else "8443"
         print("This server will answer other devices on the network.")

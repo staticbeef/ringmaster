@@ -130,6 +130,7 @@ struct Args {
     lan_http: Option<u16>,
     /// picture behind the login page
     login_bg: PathBuf,
+    passwords_required: bool,
     verbose: bool,
     color: String,
     /// address to listen on; default 127.0.0.1, or every address with --lan-http
@@ -149,6 +150,7 @@ fn args() -> Args {
         unlocks: true,
         lan_http: None,
         login_bg: PathBuf::from("../local/login_bg.jpg"),
+        passwords_required: false,
         verbose: false,
         color: "auto".to_string(),
         host: None,
@@ -182,6 +184,11 @@ fn args() -> Args {
             },
             "--lan-http" => a.lan_http = Some(v.parse().expect("--lan-http")),
             "--login-bg" => a.login_bg = PathBuf::from(v),
+            "--passwords" => a.passwords_required = match v.as_str() {
+                "required" => true,
+                "optional" => false,
+                _ => panic!("--passwords takes optional or required"),
+            },
             "--verbose" => a.verbose = match v.as_str() {
                 "on" => true,
                 "off" => false,
@@ -438,6 +445,7 @@ async fn serve(a: Args, app_state: App) {
     collection::load(&a.tables);
     let _ = cdn::NEWS_FILE.set(a.news.clone());
     let _ = sdk::LOGIN_BG.set(a.login_bg.clone());
+    sdk::PASSWORDS_REQUIRED.store(a.passwords_required, std::sync::atomic::Ordering::Relaxed);
     if a.overlay.join("bundle").is_dir() {
         detail!("overlay: serving patched files from {} ahead of the mirror", a.overlay.display());
     }
@@ -460,11 +468,12 @@ async fn serve(a: Args, app_state: App) {
         .route("/api/checkLoginUrl", get(sdk::check_login_url))
         .route("/login", get(sdk::login_page))
         .route("/login/", get(sdk::login_page))
-        .route("/login/continue", get(sdk::login_continue))
+        .route("/login/continue", post(sdk::login_continue))
+        .route("/login/done", get(sdk::handover_page))
         .route("/login/bg.jpg", get(sdk::login_bg))
         .route("/bind", get(sdk::bind_page))
         .route("/bind/", get(sdk::bind_page))
-        .route("/bind/continue", get(sdk::bind_continue))
+        .route("/bind/continue", post(sdk::bind_continue))
         .route("/api/getUserInfo", get(sdk::get_user_info))
         // login server (spec 4.3)
         .route("/ls/acc/new", post(accounts::acc_new))
@@ -705,6 +714,7 @@ async fn serve(a: Args, app_state: App) {
     let notes: Vec<&str> = if reruns > 0 { vec![moved.as_str()] } else { Vec::new() };
     println!("{}", term::row(l, "events", &format!("{} running", event::running(api::now()).len()), &notes));
     println!("{}", term::row(l, "unlocks", if a.unlocks { "on" } else { "off" }, &[if a.unlocks { "top level, maxed allies, story cleared" } else { "earned by playing" }]));
+    println!("{}", term::row(l, "passwords", if a.passwords_required { "required" } else { "optional" }, &[if a.passwords_required { "every name needs one" } else { "a name is protected once one is set" }]));
     // Ctrl+C (or a container stop): take no new connections, let running requests finish.
     let handle = axum_server::Handle::new();
     tokio::spawn({
@@ -721,7 +731,7 @@ async fn serve(a: Args, app_state: App) {
         let app = app.clone().layer(axum::Extension(cdn::Plain));
         let handle = handle.clone();
         tokio::spawn(async move {
-            axum_server::bind(plain).handle(handle).serve(app.into_make_service()).await.expect("plain server");
+            axum_server::bind(plain).handle(handle).serve(app.into_make_service_with_connect_info::<SocketAddr>()).await.expect("plain server");
         });
     }
     if !ip.is_loopback() {
@@ -733,7 +743,7 @@ async fn serve(a: Args, app_state: App) {
     println!();
     axum_server::bind_rustls(addr, axum_server::tls_rustls::RustlsConfig::from_config(Arc::new(tls_cfg)))
         .handle(handle)
-        .serve(app.into_make_service())
+        .serve(app.into_make_service_with_connect_info::<SocketAddr>())
         .await
         .expect("server");
     // every change was written as it happened; nothing is left to flush

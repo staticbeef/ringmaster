@@ -84,7 +84,12 @@ It starts the server in its own window, blocks the game's network, launches the 
 it. Wait for **"Ready: tap the title screen and log in"**, then tap the screen.
 
 - The first launch downloads about 1.4 GB of game data from your PC (from `cdn\`).
-- On the login page, type any player name or choose guest. It is a local page; nothing leaves the PC.
+- On the login page, type a player name and, if you like, a password, or choose guest. It is a
+  local page; nothing leaves the PC. The first password typed for a name becomes its password
+  and is asked for from then on. A server started for the network (`Start server for
+  phones.cmd`) wants a password for every name. Forgot it? The host runs
+  `nuc-server admin password <name> --clear` in the `server` folder, and the next password
+  typed for the name becomes the new one.
 - By default every screen is open at once (top level, story cleared, allies maxed). For a normal
   playthrough from the start, use `python -I tools\play.py --unlocks off`. The shop is free and
   gems stay full either way.
