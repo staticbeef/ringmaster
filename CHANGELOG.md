@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.2 (2026-12-24)
+
+Kit (the server itself is unchanged)
+- The files a kit is made of are now in the repository, under `kit/`.
+- Programs for Windows, Linux and macOS (Apple Silicon and Intel).
+- One-click starts: `Setup.cmd`, `Play.cmd`, `Start server.cmd`,
+  `Start server for phones.cmd`, `Check files.cmd`, `Download game data.cmd`, and
+  `start-server.sh` and `download-data.sh` on Linux and macOS.
+- A download tool that fetches the game's content files from its public CDN, checks each
+  against a pinned list, and can be stopped and started again.
+- A patcher app with a window: makes a copy of the game that connects to a server of your
+  choice, with no Java, Android tools or Python needed. The server's address, ports and key
+  can be pasted as one "server code", which the network start of the server prints.
+- The Python patch tool takes any server: `--host`, both ports and `--pin`, or `--ask`.
+
 ## 1.0.1 (2026-12-24)
 
 Console

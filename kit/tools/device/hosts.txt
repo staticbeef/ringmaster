@@ -1,0 +1,10 @@
+# Host names the device resolves to 127.0.0.1 (local server via the port redirect), one per line.
+# tools/make_ca.py puts the same names in local/tls/hosts.crt. After a change: reissue the
+# certificate (make_ca.py local/tls --reissue) and run tools/nuc_device.py again.
+cdn-aussetzen-bb.pinkcore.net
+sadpki-portal.ebuajk.com
+ocf.ebuajk.com
+ocf.tujauto.com
+paaypi.ebuajk.com
+# Blocked only, not served (no certificate needed): the Privacy page link opens it in the browser.
+l.hyenadata.com

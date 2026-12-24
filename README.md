@@ -376,6 +376,12 @@ comeback login rewards, opens the home Return Event button and its Return Deeds,
 Adventures hexagon map (unlocking points with Map Survey items, story and battle points). Return
 Blessings, Rituals and Contracts are not built. See `../specs/events.md` section 11.
 
+## Kit
+
+`kit/` holds what a release kit ships besides the server program: the guide (`SETUP.md`), the
+one-click start files, the tools they run, the download tool for the game's content files, and
+the patcher app. See `kit/README.md`.
+
 ## Licence
 
 MIT, see `LICENSE`. It covers this server's own code only. The game, its tables, art and other

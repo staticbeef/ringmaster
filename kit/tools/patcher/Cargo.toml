@@ -1,0 +1,25 @@
+[package]
+name = "ringmaster-patcher"
+version = "1.0.2"
+edition = "2021"
+license = "MIT"
+description = "Makes a copy of the game APK that connects to a local server of your choice"
+
+[dependencies]
+base64 = "0.22"
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+flate2 = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+rand = "0.8"
+rfd = "0.15"
+rsa = { version = "0.9", features = ["sha2"] }
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+strip = true
+overflow-checks = true
+
+# Key generation and hashing are far too slow without optimisation, also in tests.
+[profile.dev.package."*"]
+opt-level = 3
