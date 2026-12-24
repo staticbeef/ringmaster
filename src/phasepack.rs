@@ -126,11 +126,11 @@ pub fn load(dir: &Path, reruns: &Path) {
         Ok(mut t) => {
             if let Ok(text) = std::fs::read_to_string(reruns) {
                 for line in apply_reruns(&mut t, &text) {
-                    println!("step-up pack reruns: {line}");
+                    crate::detail!("step-up pack reruns: {line}");
                 }
             }
             for g in t.groups.values() {
-                println!(
+                crate::detail!(
                     "step-up packs: group {} (pack {}, claim mail {}), {} stages, listed {} .. claims until {}",
                     g.id,
                     g.pack,
@@ -142,7 +142,7 @@ pub fn load(dir: &Path, reruns: &Path) {
             }
             let _ = TABLE.set(t);
         }
-        Err(e) => println!("step-up packs: not loaded ({e})"),
+        Err(e) => crate::detail!("step-up packs: not loaded ({e})"),
     }
 }
 

@@ -83,11 +83,11 @@ pub fn load(dir: &Path) {
     let d = match read(dir) {
         Ok(d) => {
             let cells: usize = d.groups.values().map(|g| g.cells.len()).sum();
-            println!("special exchanges: {} events, {} groups, {cells} cells", d.events.len(), d.groups.len());
+            crate::detail!("special exchanges: {} events, {} groups, {cells} cells", d.events.len(), d.groups.len());
             d
         }
         Err(e) => {
-            println!("special exchanges: not loaded ({e})");
+            crate::detail!("special exchanges: not loaded ({e})");
             Data::empty()
         }
     };

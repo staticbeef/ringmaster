@@ -72,14 +72,14 @@ pub fn load(dir: &Path) {
             for p in &d.parts {
                 by_event.entry(d.events.get(&p.chapter).copied().unwrap_or(0)).or_default().push(p.chapter);
             }
-            println!("box events: {} parts, event -> chapters {by_event:?}", d.parts.len());
+            crate::detail!("box events: {} parts, event -> chapters {by_event:?}", d.parts.len());
             for p in d.parts.iter().filter(|p| p.gacha != 0 || p.max != 0) {
-                println!("box events: part {} has draw group {} and prize count {} (not seen in 5.6.0)", p.chapter, p.gacha, p.max);
+                crate::detail!("box events: part {} has draw group {} and prize count {} (not seen in 5.6.0)", p.chapter, p.gacha, p.max);
             }
             d
         }
         Err(e) => {
-            println!("box events: not loaded ({e})");
+            crate::detail!("box events: not loaded ({e})");
             Data { parts: vec![], events: BTreeMap::new() }
         }
     };

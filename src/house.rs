@@ -201,13 +201,13 @@ fn read_deeds(dir: &Path, n: &mut Needs) -> Result<(), String> {
 
 pub fn load(dir: &Path) {
     let mut n = read(dir).unwrap_or_else(|e| {
-        println!("cabin: not loaded from {} ({e})", dir.display());
+        crate::detail!("cabin: not loaded from {} ({e})", dir.display());
         Needs::default()
     });
     if let Err(e) = read_deeds(dir, &mut n) {
-        println!("cabin: deeds not loaded ({e})");
+        crate::detail!("cabin: deeds not loaded ({e})");
     }
-    println!(
+    crate::detail!(
         "cabin: {} unlock items, {} materials, {} market goods, {} deeds, {} levels, {} pass stages",
         n.house_items.len(),
         n.items.len(),

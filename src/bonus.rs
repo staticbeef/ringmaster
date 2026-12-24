@@ -108,19 +108,19 @@ fn read(b: &[u8]) -> Result<Calendar, String> {
 pub fn load(dir: &Path) {
     match std::fs::read(dir.join("LoginBonus.bytes")).map_err(|e| e.to_string()).and_then(|b| read(&b)) {
         Ok(c) => {
-            println!("login calendar: {} days, make-up {} + {} each", c.days.len(), c.base, c.step);
+            crate::detail!("login calendar: {} days, make-up {} + {} each", c.days.len(), c.base, c.step);
             let _ = CALENDAR.set(c);
         }
-        Err(e) => println!("login calendar: not loaded ({e})"),
+        Err(e) => crate::detail!("login calendar: not loaded ({e})"),
     }
     match std::fs::read(dir.join("LoginBonusSp_C.bytes")).map_err(|e| e.to_string()).and_then(|b| read_special(&b)) {
         Ok(s) => {
             let now = api::now();
             let open: Vec<u32> = s.iter().filter(|x| special_open(x, now)).map(|x| x.id).collect();
-            println!("special login bonuses: {} in the table, open now: {open:?}", s.len());
+            crate::detail!("special login bonuses: {} in the table, open now: {open:?}", s.len());
             let _ = SPECIAL.set(s);
         }
-        Err(e) => println!("special login bonuses: not loaded ({e})"),
+        Err(e) => crate::detail!("special login bonuses: not loaded ({e})"),
     }
 }
 

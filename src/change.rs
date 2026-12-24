@@ -38,11 +38,11 @@ fn read(b: &[u8]) -> Result<BTreeMap<String, Reward>, String> {
 pub fn load(dir: &Path) {
     let m = match std::fs::read(dir.join("CommonRewardChange.bytes")).map_err(|e| e.to_string()).and_then(|b| read(&b)) {
         Ok(m) => {
-            println!("prize changes: {}", m.len());
+            crate::detail!("prize changes: {}", m.len());
             m
         }
         Err(e) => {
-            println!("prize changes: not loaded ({e})");
+            crate::detail!("prize changes: not loaded ({e})");
             BTreeMap::new()
         }
     };

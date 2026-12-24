@@ -79,7 +79,7 @@ pub fn load(dir: &Path) {
     let b = match read(dir) {
         Ok(b) => {
             for x in b.values() {
-                println!(
+                crate::detail!(
                     "rank rewards: event {}, {} tiers in {} stages",
                     x.event,
                     x.tiers.len(),
@@ -89,7 +89,7 @@ pub fn load(dir: &Path) {
             b
         }
         Err(e) => {
-            println!("rank rewards: not loaded ({e})");
+            crate::detail!("rank rewards: not loaded ({e})");
             BTreeMap::new()
         }
     };

@@ -97,8 +97,8 @@ fn load_ids(b: &[u8], size: usize) -> Result<Vec<u32>, String> {
 pub fn load(dir: &Path) {
     let mut d = Data::default();
     let report = |name: &str, res: Result<usize, String>| match res {
-        Ok(n) => println!("collection: {name} {n}"),
-        Err(e) => println!("collection: {name} not loaded ({e})"),
+        Ok(n) => crate::detail!("collection: {name} {n}"),
+        Err(e) => crate::detail!("collection: {name} not loaded ({e})"),
     };
     let r = read(dir, "Memories_C.bytes").and_then(|b| load_memories(&b));
     report("memories", r.map(|m| { let n = m.len(); d.memories = m; n }));

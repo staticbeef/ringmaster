@@ -90,11 +90,11 @@ pub fn load(dir: &Path) {
     let g = match read(dir) {
         Ok(g) => {
             let limits: Vec<(u32, u32)> = g.courses.iter().map(|(&id, c)| (id, c.time)).collect();
-            println!("rowing: event {}, courses (id, time limit) {limits:?}", g.event);
+            crate::detail!("rowing: event {}, courses (id, time limit) {limits:?}", g.event);
             Some(g)
         }
         Err(e) => {
-            println!("rowing: not loaded ({e})");
+            crate::detail!("rowing: not loaded ({e})");
             None
         }
     };

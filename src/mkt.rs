@@ -47,11 +47,11 @@ pub fn load(dir: &Path, reruns: &Path) {
         Ok(mut t) => {
             if let Ok(text) = std::fs::read_to_string(reruns) {
                 for line in apply_reruns(&mut t, &text) {
-                    println!("marketing campaign reruns: {line}");
+                    crate::detail!("marketing campaign reruns: {line}");
                 }
             }
             for c in t.values() {
-                println!(
+                crate::detail!(
                     "marketing campaigns: {} (text {}), {} .. {}",
                     c.id,
                     c.text,
@@ -61,7 +61,7 @@ pub fn load(dir: &Path, reruns: &Path) {
             }
             let _ = TABLE.set(t);
         }
-        Err(e) => println!("marketing campaigns: not loaded ({e})"),
+        Err(e) => crate::detail!("marketing campaigns: not loaded ({e})"),
     }
 }
 

@@ -166,27 +166,27 @@ fn read_items(b: &[u8]) -> Result<BTreeMap<u32, u32>, String> {
 pub fn load(dir: &Path) {
     match std::fs::read(dir.join("Item_C.bytes")).map_err(|e| e.to_string()).and_then(|b| read_items(&b)) {
         Ok(i) => {
-            println!("comeback items: {:?}", i);
+            crate::detail!("comeback items: {:?}", i);
             let _ = ITEMS.set(i);
         }
-        Err(e) => println!("comeback items: not loaded ({e})"),
+        Err(e) => crate::detail!("comeback items: not loaded ({e})"),
     }
     match std::fs::read(dir.join("BackBonus_C.bytes")).map_err(|e| e.to_string()).and_then(|b| read_backs(&b)) {
         Ok(b) => {
             let now = api::now();
             let open: Vec<(u32, Option<u32>)> =
                 b.iter().filter(|x| now < x.end).map(|x| (x.id, return_event(x.id))).collect();
-            println!("comeback bonuses: {} in the table, open now (with their return event): {open:?}", b.len());
+            crate::detail!("comeback bonuses: {} in the table, open now (with their return event): {open:?}", b.len());
             let _ = BACKS.set(b);
         }
-        Err(e) => println!("comeback bonuses: not loaded ({e})"),
+        Err(e) => crate::detail!("comeback bonuses: not loaded ({e})"),
     }
     match std::fs::read(dir.join("Hexagon_C.bytes")).map_err(|e| e.to_string()).and_then(|b| read_maps(&b)) {
         Ok(m) => {
-            println!("hexagon maps: {:?}", m.iter().map(|(id, m)| (*id, m.points.len())).collect::<Vec<_>>());
+            crate::detail!("hexagon maps: {:?}", m.iter().map(|(id, m)| (*id, m.points.len())).collect::<Vec<_>>());
             let _ = MAPS.set(m);
         }
-        Err(e) => println!("hexagon maps: not loaded ({e})"),
+        Err(e) => crate::detail!("hexagon maps: not loaded ({e})"),
     }
 }
 

@@ -53,11 +53,11 @@ pub fn load(dir: &Path) {
     let d = match read(dir) {
         Ok(d) => {
             let events: BTreeSet<u32> = d.values().map(|x| x.event).collect();
-            println!("scenario deeds: {} for events {events:?}", d.len());
+            crate::detail!("scenario deeds: {} for events {events:?}", d.len());
             d
         }
         Err(e) => {
-            println!("scenario deeds: not loaded ({e})");
+            crate::detail!("scenario deeds: not loaded ({e})");
             BTreeMap::new()
         }
     };

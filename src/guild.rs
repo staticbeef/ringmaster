@@ -98,11 +98,11 @@ pub fn load(dir: &std::path::Path) {
     };
     let charms = match read() {
         Ok(c) => {
-            println!("guild: {} charm rewards", c.len());
+            crate::detail!("guild: {} charm rewards", c.len());
             c
         }
         Err(e) => {
-            println!("guild: charm rewards not loaded ({e})");
+            crate::detail!("guild: charm rewards not loaded ({e})");
             Vec::new()
         }
     };

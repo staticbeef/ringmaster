@@ -135,7 +135,7 @@ pub fn get() -> Option<&'static Tables> {
 pub fn load(dir: &Path) {
     let t = match read(dir) {
         Ok(t) => {
-            println!(
+            crate::detail!(
                 "tables: {} banners, {} rate sets, {} prices, {} step sets, {} rank costs, {} stages from {}",
                 t.banners.len(),
                 t.rates.len(),
@@ -148,7 +148,7 @@ pub fn load(dir: &Path) {
             Some(t)
         }
         Err(e) => {
-            println!("tables: not loaded from {} ({e}); contracts and most rank-ups will be unavailable", dir.display());
+            crate::detail!("tables: not loaded from {} ({e}); contracts and most rank-ups will be unavailable", dir.display());
             None
         }
     };

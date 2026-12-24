@@ -57,10 +57,10 @@ fn read(dir: &Path) -> Result<BTreeMap<u32, Room>, String> {
 
 pub fn load(dir: &Path) {
     let rooms = read(dir).unwrap_or_else(|e| {
-        println!("exploration: not loaded from {} ({e})", dir.display());
+        crate::detail!("exploration: not loaded from {} ({e})", dir.display());
         BTreeMap::new()
     });
-    println!("exploration: {} rooms", rooms.len());
+    crate::detail!("exploration: {} rooms", rooms.len());
     let _ = ROOMS.set(rooms);
 }
 

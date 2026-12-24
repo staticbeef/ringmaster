@@ -146,14 +146,14 @@ pub fn data() -> &'static Data {
 pub fn load(dir: &Path) {
     let d = match read(dir) {
         Ok(d) => {
-            println!(
+            crate::detail!(
                 "music events: {:?}",
                 d.events.iter().map(|(id, e)| format!("{id} ({} songs, {} sheets, {} skills)", e.songs.len(), e.sheets.len(), e.skills.len())).collect::<Vec<_>>()
             );
             d
         }
         Err(e) => {
-            println!("music events: not loaded ({e})");
+            crate::detail!("music events: not loaded ({e})");
             Data::default()
         }
     };

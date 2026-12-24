@@ -84,14 +84,14 @@ fn read_bags(b: &[u8]) -> Result<BTreeMap<u32, Bag>, String> {
 pub fn load(dir: &Path) {
     let load = |name: &str| std::fs::read(dir.join(format!("{name}.bytes"))).map_err(|e| e.to_string());
     let items = load("Item_C").and_then(|b| read_items(&b)).unwrap_or_else(|e| {
-        println!("items: not loaded ({e})");
+        crate::detail!("items: not loaded ({e})");
         BTreeMap::new()
     });
     let bags = load("Luckybag_C").and_then(|b| read_bags(&b)).unwrap_or_else(|e| {
-        println!("lucky bags: not loaded ({e})");
+        crate::detail!("lucky bags: not loaded ({e})");
         BTreeMap::new()
     });
-    println!("items: {} items, {} bags", items.len(), bags.len());
+    crate::detail!("items: {} items, {} bags", items.len(), bags.len());
     let _ = ITEMS.set(items);
     let _ = BAGS.set(bags);
 }

@@ -107,7 +107,7 @@ pub fn load(dir: &Path) {
         Ok(d) => {
             for e in d.events.values() {
                 let branches = e.stages.values().filter(|s| s.kind == BRANCH).count();
-                println!(
+                crate::detail!(
                     "explore: event {} gate stage {}, {} stages ({branches} branches), {} talks; items: branch key {}, \
                      minigame ticket {}, currency {}, puzzle key {}",
                     e.event,
@@ -123,7 +123,7 @@ pub fn load(dir: &Path) {
             d
         }
         Err(e) => {
-            println!("explore: not loaded ({e})");
+            crate::detail!("explore: not loaded ({e})");
             Data { events: BTreeMap::new(), talks: BTreeSet::new() }
         }
     };

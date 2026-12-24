@@ -33,11 +33,11 @@ fn chats() -> &'static BTreeMap<u32, Vec<Chat>> {
 pub fn load(dir: &Path) {
     let c = match read(dir) {
         Ok(c) => {
-            println!("scenario chats: {:?}", c.iter().map(|(e, l)| (*e, l.len())).collect::<Vec<_>>());
+            crate::detail!("scenario chats: {:?}", c.iter().map(|(e, l)| (*e, l.len())).collect::<Vec<_>>());
             c
         }
         Err(e) => {
-            println!("scenario chats: not loaded ({e})");
+            crate::detail!("scenario chats: not loaded ({e})");
             BTreeMap::new()
         }
     };

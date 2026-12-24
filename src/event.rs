@@ -40,6 +40,11 @@ static SHIFTS: OnceLock<BTreeMap<u32, i64>> = OnceLock::new();
 
 /// How far a rerun moved this event's dates (0 if it is not moved). Tables dated with the event
 /// (its deeds) move by the same amount.
+/// How many events run again on moved dates.
+pub fn rerun_count() -> usize {
+    SHIFTS.get().map_or(0, |s| s.values().filter(|v| **v != 0).count())
+}
+
 pub fn rerun_shift(event: u32) -> i64 {
     SHIFTS.get().and_then(|s| s.get(&event)).copied().unwrap_or(0)
 }
@@ -104,11 +109,11 @@ pub fn load(dir: &Path, reruns: &Path) {
             match std::fs::read_to_string(reruns) {
                 Ok(text) => {
                     if host_quiz(&mut e, &text) {
-                        println!("event reruns: quiz {QUIZ} hosted by box event {QUIZ_HOST} (its box event 84 has no stages in 5.6.0)");
+                        crate::detail!("event reruns: quiz {QUIZ} hosted by box event {QUIZ_HOST} (its box event 84 has no stages in 5.6.0)");
                     }
                     let (lines, shifts) = apply_reruns(&mut e, &text);
                     for line in lines {
-                        println!("event reruns: {line}");
+                        crate::detail!("event reruns: {line}");
                     }
                     let _ = SHIFTS.set(shifts);
                 }
@@ -116,11 +121,11 @@ pub fn load(dir: &Path, reruns: &Path) {
             }
             let now = api::now();
             let live: Vec<u32> = e.iter().filter(|(_, r)| r.is_running(now)).map(|(&id, _)| id).collect();
-            println!("events: {} in the table, running now: {live:?}", e.len());
+            crate::detail!("events: {} in the table, running now: {live:?}", e.len());
             e
         }
         Err(e) => {
-            println!("events: not loaded ({e})");
+            crate::detail!("events: not loaded ({e})");
             BTreeMap::new()
         }
     };
@@ -128,11 +133,11 @@ pub fn load(dir: &Path, reruns: &Path) {
     let _ = ALLY_BONUS.set(read_ally_bonus(dir));
     let x = match load_exchanges(dir) {
         Ok(x) => {
-            println!("event exchanges: {} events", x.len());
+            crate::detail!("event exchanges: {} events", x.len());
             x
         }
         Err(e) => {
-            println!("event exchanges: not loaded ({e})");
+            crate::detail!("event exchanges: not loaded ({e})");
             BTreeMap::new()
         }
     };

@@ -331,7 +331,7 @@ fn event_stages() -> &'static std::collections::BTreeMap<u32, EventStage> {
 pub fn load(dir: &std::path::Path) {
     let _ = EVENT_STAGES.set(read_event_stages(dir));
     let bonuses = read_stage_bonuses(dir);
-    println!("stage: {} StageBonus rows", bonuses.len());
+    crate::detail!("stage: {} StageBonus rows", bonuses.len());
     let _ = BONUSES.set(bonuses);
 }
 
@@ -473,7 +473,7 @@ fn read_event_stages(dir: &std::path::Path) -> std::collections::BTreeMap<u32, E
                 },
             );
         }
-        println!("stage: {} event stages from EventStage_C", out.len());
+        crate::detail!("stage: {} event stages from EventStage_C", out.len());
         out
     }
 }

@@ -49,11 +49,11 @@ pub fn get() -> Option<&'static Workshop> {
 pub fn load(dir: &Path) {
     let w = match read(dir) {
         Ok(w) => {
-            println!("workshop: {} recipes, {} orders", w.recipes.len(), w.orders.len());
+            crate::detail!("workshop: {} recipes, {} orders", w.recipes.len(), w.orders.len());
             Some(w)
         }
         Err(e) => {
-            println!("workshop: not loaded from {} ({e})", dir.display());
+            crate::detail!("workshop: not loaded from {} ({e})", dir.display());
             None
         }
     };

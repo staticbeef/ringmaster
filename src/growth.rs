@@ -54,7 +54,7 @@ pub fn get() -> Option<&'static Growth> {
 pub fn load(dir: &Path) {
     let g = match read(dir) {
         Ok(g) => {
-            println!(
+            crate::detail!(
                 "growth: {} items, {} ally levels, {} player levels",
                 g.items.len(),
                 g.levels.len(),
@@ -63,7 +63,7 @@ pub fn load(dir: &Path) {
             Some(g)
         }
         Err(e) => {
-            println!("growth: not loaded from {} ({e})", dir.display());
+            crate::detail!("growth: not loaded from {} ({e})", dir.display());
             None
         }
     };

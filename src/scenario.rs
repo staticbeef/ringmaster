@@ -273,13 +273,13 @@ pub fn load(dir: &Path, reruns: &Path) {
         Ok(mut t) => {
             if let Ok(text) = std::fs::read_to_string(reruns) {
                 for line in apply_reruns(&mut t, &text) {
-                    println!("card contract reruns: {line}");
+                    crate::detail!("card contract reruns: {line}");
                 }
             }
-            println!("scenario cards: {} cards, {} card contracts", t.cards.len(), t.banners.len());
+            crate::detail!("scenario cards: {} cards, {} card contracts", t.cards.len(), t.banners.len());
             let _ = TABLE.set(t);
         }
-        Err(e) => println!("scenario cards: not loaded ({e})"),
+        Err(e) => crate::detail!("scenario cards: not loaded ({e})"),
     }
 }
 

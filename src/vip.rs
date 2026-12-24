@@ -92,10 +92,10 @@ fn read(b: &[u8]) -> Result<Table, String> {
 pub fn load(dir: &Path) {
     match std::fs::read(dir.join("vip.bytes")).map_err(|e| e.to_string()).and_then(|b| read(&b)) {
         Ok(t) => {
-            println!("vip: {} levels", t.levels.len());
+            crate::detail!("vip: {} levels", t.levels.len());
             let _ = TABLE.set(t);
         }
-        Err(e) => println!("vip: not loaded ({e})"),
+        Err(e) => crate::detail!("vip: not loaded ({e})"),
     }
 }
 

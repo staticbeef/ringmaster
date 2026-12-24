@@ -62,11 +62,11 @@ pub fn games() -> &'static BTreeMap<u32, Game> {
 pub fn load(dir: &Path) {
     let g = match read(dir) {
         Ok(g) => {
-            println!("shooting games: {:?}", g.keys().collect::<Vec<_>>());
+            crate::detail!("shooting games: {:?}", g.keys().collect::<Vec<_>>());
             g
         }
         Err(e) => {
-            println!("shooting games: not loaded ({e})");
+            crate::detail!("shooting games: not loaded ({e})");
             BTreeMap::new()
         }
     };

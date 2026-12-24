@@ -91,11 +91,11 @@ pub fn load(dir: &Path) {
     let d = match read(dir) {
         Ok(d) => {
             let groups: Vec<(u32, usize)> = d.groups.iter().map(|(&e, g)| (e, g.len())).collect();
-            println!("item collection: groups (build event, items) {groups:?}, {} gather bonus skills", d.skills.len());
+            crate::detail!("item collection: groups (build event, items) {groups:?}, {} gather bonus skills", d.skills.len());
             d
         }
         Err(e) => {
-            println!("item collection: not loaded ({e})");
+            crate::detail!("item collection: not loaded ({e})");
             empty()
         }
     };

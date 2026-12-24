@@ -93,16 +93,16 @@ pub fn load(dir: &Path) {
             let kinds = |id: &u32| crate::event::events().get(id).map_or(0, |r| r.kind);
             for (id, e) in d.iter().filter(|(id, _)| kinds(id) == 7) {
                 let b: Vec<(u32, u32, u32)> = e.buildings.iter().map(|(&b, x)| (b, x.top(), x.cond.parm1)).collect();
-                println!(
+                crate::detail!(
                     "build event {id}: card contract {}, resources open after stage {}, buildings (id, top level, opening stage) {b:?}",
                     e.gacha, e.res_stage
                 );
             }
-            println!("build events: {} events in BuildingLvUp_C", d.len());
+            crate::detail!("build events: {} events in BuildingLvUp_C", d.len());
             d
         }
         Err(e) => {
-            println!("build events: not loaded ({e})");
+            crate::detail!("build events: not loaded ({e})");
             BTreeMap::new()
         }
     };

@@ -82,7 +82,7 @@ pub fn load(dir: &Path) {
     let f = match read(dir) {
         Ok(f) => {
             let locs: Vec<(u32, u32, Vec<u32>)> = f.locations.iter().map(|(&id, l)| (id, l.top(), l.hours.clone())).collect();
-            println!(
+            crate::detail!(
                 "fund event: {} with characters {:?} (special {}), {} eggs, {} max-level prizes, locations (id, top level, hours) {locs:?}",
                 f.event,
                 f.chars,
@@ -93,7 +93,7 @@ pub fn load(dir: &Path) {
             Some(f)
         }
         Err(e) => {
-            println!("fund event: not loaded ({e})");
+            crate::detail!("fund event: not loaded ({e})");
             None
         }
     };

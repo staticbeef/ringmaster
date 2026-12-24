@@ -65,6 +65,7 @@ mod sokoban;
 mod stage;
 mod store;
 mod tables;
+mod term;
 mod tls;
 mod quiz;
 mod vote;
@@ -129,6 +130,8 @@ struct Args {
     lan_http: Option<u16>,
     /// picture behind the login page
     login_bg: PathBuf,
+    verbose: bool,
+    color: String,
     /// address to listen on; default 127.0.0.1, or every address with --lan-http
     host: Option<std::net::IpAddr>,
     /// `admin <command> ...` when given in place of running the server
@@ -146,6 +149,8 @@ fn args() -> Args {
         unlocks: true,
         lan_http: None,
         login_bg: PathBuf::from("../local/login_bg.jpg"),
+        verbose: false,
+        color: "auto".to_string(),
         host: None,
         admin: None,
     };
@@ -177,6 +182,15 @@ fn args() -> Args {
             },
             "--lan-http" => a.lan_http = Some(v.parse().expect("--lan-http")),
             "--login-bg" => a.login_bg = PathBuf::from(v),
+            "--verbose" => a.verbose = match v.as_str() {
+                "on" => true,
+                "off" => false,
+                _ => panic!("--verbose takes on or off"),
+            },
+            "--color" => match v.as_str() {
+                "auto" | "always" | "never" => a.color = v.clone(),
+                _ => panic!("--color takes auto, always or never"),
+            },
             "--host" => a.host = Some(v.parse().expect("--host takes an address such as 0.0.0.0")),
             _ => panic!("unknown option {k}"),
         }
@@ -196,7 +210,7 @@ fn clock() -> String {
 static LOG: Mutex<Option<std::fs::File>> = Mutex::new(None);
 
 fn log_line(line: &str) {
-    println!("{line}");
+    println!("{}", term::request_line(term::look(), line));
     if let Some(f) = LOG.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_mut() {
         let _ = writeln!(f, "{line}");
     }
@@ -255,12 +269,15 @@ fn read_env_file() {
 }
 
 /// The database of this server: `DATABASE_URL` when set (Postgres), else SQLite in the data folder.
+static DATABASE_LABEL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
 fn open_database(data: &std::path::Path) -> db::Db {
     let url = match std::env::var("DATABASE_URL") {
         Ok(u) if !u.trim().is_empty() => u.trim().to_string(),
         _ => format!("sqlite:{}", data.join("nuc.db").display()),
     };
-    println!("database: {}", db::masked(&url));
+    detail!("database: {}", db::masked(&url));
+    let _ = DATABASE_LABEL.set(db::masked(&url));
     db::Db::open(&url).unwrap_or_else(|e| {
         eprintln!("database: cannot open {}: {e}", db::masked(&url));
         std::process::exit(1)
@@ -295,6 +312,14 @@ fn main() {
     // read before the runtime starts its threads
     read_env_file();
     let a = args();
+    if a.admin.is_none() {
+        term::init(&a.color, a.verbose);
+        println!();
+        for line in term::banner(term::look(), env!("CARGO_PKG_VERSION")) {
+            println!("{line}");
+        }
+        println!();
+    }
     if let Err(e) = store::check_player_schema() {
         eprintln!("storage layout does not match the save (this build must not run):\n{e}");
         std::process::exit(1);
@@ -340,7 +365,7 @@ async fn serve(a: Args, app_state: App) {
         std::process::exit(1);
     }
     player::set_unlocks(a.unlocks);
-    println!("progress unlocks at login: {}", if a.unlocks { "on (top level, maxed allies, story cleared)" } else { "off (earned by playing)" });
+    detail!("progress unlocks at login: {}", if a.unlocks { "on (top level, maxed allies, story cleared)" } else { "off (earned by playing)" });
     *LOG.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(
         std::fs::OpenOptions::new()
             .create(true)
@@ -355,9 +380,13 @@ async fn serve(a: Args, app_state: App) {
 
     let content = cdn::find_content(&a.content);
     match &content {
-        Some(c) => println!("content: {} ({}.json) in {}", c.asset_url, c.catalog_name, a.content.display()),
+        Some(c) => detail!("content: {} ({}.json) in {}", c.asset_url, c.catalog_name, a.content.display()),
         None => println!("content: no catalog found under {}; the content update will fail", a.content.display()),
     }
+    let content_row = match &content {
+        Some(c) => (c.catalog_name.trim_start_matches("catalog_").to_string(), format!("bundle {}", c.asset_url.rsplit('/').next().unwrap_or(""))),
+        None => ("missing".to_string(), a.content.display().to_string()),
+    };
     let _ = cdn::CONTENT.set(content);
 
     tables::load(&a.tables);
@@ -410,7 +439,7 @@ async fn serve(a: Args, app_state: App) {
     let _ = cdn::NEWS_FILE.set(a.news.clone());
     let _ = sdk::LOGIN_BG.set(a.login_bg.clone());
     if a.overlay.join("bundle").is_dir() {
-        println!("overlay: serving patched files from {} ahead of the mirror", a.overlay.display());
+        detail!("overlay: serving patched files from {} ahead of the mirror", a.overlay.display());
     }
     let app = Router::new()
         // CDN (spec sections 1 to 3)
@@ -666,7 +695,16 @@ async fn serve(a: Args, app_state: App) {
     // --host sets the address outright (0.0.0.0 inside a container).
     let ip = a.host.unwrap_or_else(|| if a.lan_http.is_some() { [0, 0, 0, 0].into() } else { [127, 0, 0, 1].into() });
     let addr = SocketAddr::from((ip, a.port));
-    println!("NUC local server {} on https://{addr}", env!("CARGO_PKG_VERSION"));
+    let l = term::look();
+    let label = DATABASE_LABEL.get().cloned().unwrap_or_default();
+    let (kind, place) = label.split_once(':').unwrap_or((label.as_str(), ""));
+    println!("{}", term::row(l, "storage", kind, &[place.trim_start_matches("//")]));
+    println!("{}", term::row(l, "content", &content_row.0, &[&content_row.1]));
+    let reruns = event::rerun_count();
+    let moved = format!("{reruns} on moved dates");
+    let notes: Vec<&str> = if reruns > 0 { vec![moved.as_str()] } else { Vec::new() };
+    println!("{}", term::row(l, "events", &format!("{} running", event::running(api::now()).len()), &notes));
+    println!("{}", term::row(l, "unlocks", if a.unlocks { "on" } else { "off" }, &[if a.unlocks { "top level, maxed allies, story cleared" } else { "earned by playing" }]));
     // Ctrl+C (or a container stop): take no new connections, let running requests finish.
     let handle = axum_server::Handle::new();
     tokio::spawn({
@@ -679,7 +717,7 @@ async fn serve(a: Args, app_state: App) {
     });
     if let Some(p) = a.lan_http {
         let plain = SocketAddr::from((ip, p));
-        println!("  plain HTTP on http://{plain}");
+        println!("{}", term::row(l, "plain HTTP", &format!("http://{plain}"), &[]));
         let app = app.clone().layer(axum::Extension(cdn::Plain));
         let handle = handle.clone();
         tokio::spawn(async move {
@@ -687,9 +725,12 @@ async fn serve(a: Args, app_state: App) {
         });
     }
     if !ip.is_loopback() {
-        println!("  open to the network");
+        println!("{}", term::row(l, "network", "open", &["other devices can reach this server"]));
     }
-    println!("  game server {}  login server {}", cdn::GAME_SERVER_URL, cdn::LOGIN_SERVER_URL);
+    detail!("game server {}  login server {}", cdn::GAME_SERVER_URL, cdn::LOGIN_SERVER_URL);
+    println!();
+    println!("{}", term::ready(l, &format!("https://{addr}")));
+    println!();
     axum_server::bind_rustls(addr, axum_server::tls_rustls::RustlsConfig::from_config(Arc::new(tls_cfg)))
         .handle(handle)
         .serve(app.into_make_service())

@@ -93,7 +93,7 @@ pub fn load(dir: &Path) {
         Ok(g) => {
             for x in g.values() {
                 let lv: Vec<(u32, u32)> = x.levels.iter().map(|l| (l.lv, l.score)).collect();
-                println!(
+                crate::detail!(
                     "item making: event {}, play costs item {} x {}, levels (lv, score) {lv:?}, skip from level {}",
                     x.event, x.spend.pra1, x.spend.pra2, x.auto_lv
                 );
@@ -101,7 +101,7 @@ pub fn load(dir: &Path) {
             g
         }
         Err(e) => {
-            println!("item making: not loaded ({e})");
+            crate::detail!("item making: not loaded ({e})");
             BTreeMap::new()
         }
     };

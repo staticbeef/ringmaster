@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1 (2026-12-24)
+
+Console
+- A start-up banner with the project name and a short summary (storage, content, events,
+  unlocks, address) in place of some 70 table lines; `--verbose on` brings those back.
+- Request lines are coloured by method and status. `data/requests.log` stays plain.
+- The output adapts to where it goes: colour and block letters in Windows Terminal, the
+  Windows 10 console, and Linux and macOS terminals with a UTF-8 locale; plain 7-bit ASCII
+  into a file or pipe, with `NO_COLOR`, with `TERM=dumb` or on an old Windows console; a
+  one-line banner in a window narrower than 70 columns. `--color auto|always|never`.
+
 ## 1.0.0 (2026-12-23)
 
 Storage

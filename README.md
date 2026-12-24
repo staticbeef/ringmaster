@@ -82,7 +82,16 @@ cargo run --release -- [--port 8443] [--tls ../local/tls] [--data data] [--table
     [--lan-http 8080]
     [--host 127.0.0.1]
     [--login-bg ../local/login_bg.jpg]
+    [--verbose on|off] [--color auto|always|never]
 ```
+
+At start the server prints a banner and a short summary (storage, content, events, unlocks, the
+address). `--verbose on` adds one line per loaded table, as earlier versions printed. Colour
+and the block letters are used only when the output is a terminal that can show them: Windows
+Terminal and the Windows 10 console, and Linux and macOS terminals with a UTF-8 locale. Into a
+file or a pipe, with `NO_COLOR` set, with `TERM=dumb` or on an old Windows console the same
+text comes out as plain 7-bit ASCII. A window narrower than 70 columns gets a one-line banner.
+`--color always` or `never` overrules the guess. `data/requests.log` is always plain.
 
 The login and bind pages are drawn in the style of the game's own dialogs. `--login-bg` names an
 optional picture (JPEG) shown behind them; it is read from disk per request and is not part of

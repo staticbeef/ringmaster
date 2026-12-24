@@ -150,7 +150,7 @@ pub fn load(dir: &Path) {
     let q = match read(dir) {
         Ok(q) => {
             let pages: Vec<_> = q.pages.values().map(|p| (p.id, p.nodes.len(), p.power, p.battle_lv, p.battle_rare)).collect();
-            println!(
+            crate::detail!(
                 "quiz event: {} with step item {}, results {:?}, pages (id, nodes, battle power, level, rarity) {pages:?}, {} questions, finish node {:?}",
                 q.event,
                 q.item,
@@ -161,7 +161,7 @@ pub fn load(dir: &Path) {
             Some(q)
         }
         Err(e) => {
-            println!("quiz event: not loaded ({e})");
+            crate::detail!("quiz event: not loaded ({e})");
             None
         }
     };

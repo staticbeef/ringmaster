@@ -59,11 +59,11 @@ pub fn load(dir: &Path) {
     };
     let d = match read() {
         Ok(d) => {
-            println!("deeds: {}", d.len());
+            crate::detail!("deeds: {}", d.len());
             d
         }
         Err(e) => {
-            println!("deeds: not loaded ({e})");
+            crate::detail!("deeds: not loaded ({e})");
             BTreeMap::new()
         }
     };

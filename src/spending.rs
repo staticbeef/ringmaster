@@ -110,13 +110,13 @@ pub fn load(dir: &Path) {
             let now = api::now();
             let dated: Vec<u32> = d.rows.iter().filter(|r| r.kind == 1 && r.start <= now && now < r.end).map(|r| r.id).collect();
             let back: Vec<(u32, u32)> = d.rows.iter().filter(|r| r.kind == 0).map(|r| (r.id, r.connect)).collect();
-            println!(
+            crate::detail!(
                 "spending rewards: {} rows; limited rows open now {dated:?}; return event rows (row, comeback) {back:?}",
                 d.rows.len()
             );
             let _ = DATA.set(d);
         }
-        Err(e) => println!("spending rewards: not loaded ({e})"),
+        Err(e) => crate::detail!("spending rewards: not loaded ({e})"),
     }
 }
 

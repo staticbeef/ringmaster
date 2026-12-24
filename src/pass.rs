@@ -68,10 +68,10 @@ fn read(b: &[u8]) -> Result<BTreeMap<u32, Sub>, String> {
 pub fn load(dir: &Path) {
     match std::fs::read(dir.join("Subscription.bytes")).map_err(|e| e.to_string()).and_then(|b| read(&b)) {
         Ok(s) => {
-            println!("monthly passes: {:?}", s.keys().collect::<Vec<_>>());
+            crate::detail!("monthly passes: {:?}", s.keys().collect::<Vec<_>>());
             let _ = SUBS.set(s);
         }
-        Err(e) => println!("monthly passes: not loaded ({e})"),
+        Err(e) => crate::detail!("monthly passes: not loaded ({e})"),
     }
 }
 

@@ -56,11 +56,11 @@ pub fn load(dir: &Path) {
     let r = match read(dir) {
         Ok(r) => {
             let list: Vec<(u32, u32, Vec<u32>)> = r.values().map(|x| (x.event, x.kind, x.icons.iter().map(|i| i.id).collect())).collect();
-            println!("common events: (event, screen kind, icons) {list:?}");
+            crate::detail!("common events: (event, screen kind, icons) {list:?}");
             r
         }
         Err(e) => {
-            println!("common events: not loaded ({e})");
+            crate::detail!("common events: not loaded ({e})");
             BTreeMap::new()
         }
     };

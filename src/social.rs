@@ -260,7 +260,7 @@ pub fn load(dir: &Path) {
         Ok(out)
     };
     let rows = read().unwrap_or_else(|e| {
-        println!("friend code: not loaded ({e})");
+        crate::detail!("friend code: not loaded ({e})");
         Vec::new()
     });
     let _ = INVITE.set(rows);

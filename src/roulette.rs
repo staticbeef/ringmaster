@@ -180,9 +180,9 @@ pub fn load(dir: &Path) {
         .and_then(|_| std::fs::read(dir.join("RoulettePrice_C.bytes")).map_err(|e| e.to_string()))
         .and_then(|b| read_prices(&b, &mut d));
     match res {
-        Ok(()) => println!("item draws: {} groups, {} disks, {} prices", d.groups.len(), d.disks.len(), d.buttons.len()),
+        Ok(()) => crate::detail!("item draws: {} groups, {} disks, {} prices", d.groups.len(), d.disks.len(), d.buttons.len()),
         Err(e) => {
-            println!("item draws: not loaded ({e})");
+            crate::detail!("item draws: not loaded ({e})");
             d = Data::default();
         }
     }

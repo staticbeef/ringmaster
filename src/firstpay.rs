@@ -74,10 +74,10 @@ pub fn load(dir: &Path) {
         Ok(g) => {
             let now = api::now();
             let open: Vec<u32> = g.iter().filter(|x| x.start <= now && now < x.end).map(|x| x.id).collect();
-            println!("first purchase gifts: {} in the table, open now: {open:?}", g.len());
+            crate::detail!("first purchase gifts: {} in the table, open now: {open:?}", g.len());
             let _ = GIFTS.set(g);
         }
-        Err(e) => println!("first purchase gifts: not loaded ({e})"),
+        Err(e) => crate::detail!("first purchase gifts: not loaded ({e})"),
     }
 }
 

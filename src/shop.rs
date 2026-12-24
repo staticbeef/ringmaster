@@ -62,7 +62,7 @@ pub fn get() -> Option<&'static Shop> {
 pub fn load(dir: &Path) {
     let s = match read(dir) {
         Ok(s) => {
-            println!(
+            crate::detail!(
                 "shop: {} goods, {} cash products, {} packs, {} lucky bags",
                 s.goods.len(),
                 s.cash.len(),
@@ -72,7 +72,7 @@ pub fn load(dir: &Path) {
             Some(s)
         }
         Err(e) => {
-            println!("shop: not loaded from {} ({e}); the store will be empty", dir.display());
+            crate::detail!("shop: not loaded from {} ({e}); the store will be empty", dir.display());
             None
         }
     };

@@ -68,11 +68,11 @@ pub fn boards() -> &'static BTreeMap<u32, Board> {
 pub fn load(dir: &Path) {
     let b = match read(dir) {
         Ok(b) => {
-            println!("boards: {:?}", b.keys().collect::<Vec<_>>());
+            crate::detail!("boards: {:?}", b.keys().collect::<Vec<_>>());
             b
         }
         Err(e) => {
-            println!("boards: not loaded ({e})");
+            crate::detail!("boards: not loaded ({e})");
             BTreeMap::new()
         }
     };

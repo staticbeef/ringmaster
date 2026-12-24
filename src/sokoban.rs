@@ -61,14 +61,14 @@ pub fn puzzles() -> &'static BTreeMap<u32, Puzzle> {
 pub fn load(dir: &Path) {
     let s = match read(dir) {
         Ok(s) => {
-            println!(
+            crate::detail!(
                 "sokoban: {:?}",
                 s.values().map(|p| (p.event, p.entrances.len(), p.levels.len())).collect::<Vec<_>>()
             );
             s
         }
         Err(e) => {
-            println!("sokoban: not loaded ({e})");
+            crate::detail!("sokoban: not loaded ({e})");
             BTreeMap::new()
         }
     };

@@ -62,11 +62,11 @@ fn figures() -> &'static BTreeMap<u32, Figure> {
 pub fn load(dir: &Path) {
     let f = match read(dir) {
         Ok(f) => {
-            println!("pixel decor figures: {} ({:?})", f.len(), f.keys().collect::<Vec<_>>());
+            crate::detail!("pixel decor figures: {} ({:?})", f.len(), f.keys().collect::<Vec<_>>());
             f
         }
         Err(e) => {
-            println!("pixel decor figures: not loaded ({e})");
+            crate::detail!("pixel decor figures: not loaded ({e})");
             BTreeMap::new()
         }
     };

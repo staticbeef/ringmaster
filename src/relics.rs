@@ -57,10 +57,10 @@ pub fn load(dir: &Path) {
         .map_err(|e| e.to_string())
         .and_then(|b| read(&b))
         .unwrap_or_else(|e| {
-            println!("lost relics: not loaded ({e})");
+            crate::detail!("lost relics: not loaded ({e})");
             BTreeMap::new()
         });
-    println!("lost relics: {} relics", rel.len());
+    crate::detail!("lost relics: {} relics", rel.len());
     let _ = RELICS.set(rel);
 }
 

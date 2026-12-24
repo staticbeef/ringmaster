@@ -76,16 +76,16 @@ pub fn load(dir: &Path) {
     let vote = match read(dir) {
         Ok(v) => {
             let groups: Vec<(u32, u32, u32)> = v.groups.iter().map(|(&id, g)| (id, g.item, g.max)).collect();
-            println!("vote event: {} with groups (id, ticket, 100% at) {groups:?}", v.event);
+            crate::detail!("vote event: {} with groups (id, ticket, 100% at) {groups:?}", v.event);
             Some(v)
         }
         Err(e) => {
-            println!("vote event: not loaded ({e})");
+            crate::detail!("vote event: not loaded ({e})");
             None
         }
     };
     let chapters = read_chapters(dir).unwrap_or_else(|e| {
-        println!("vote event chapters: not loaded ({e})");
+        crate::detail!("vote event chapters: not loaded ({e})");
         BTreeMap::new()
     });
     let _ = DATA.set(Data { vote, chapters });
