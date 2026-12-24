@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package mall;
+
+import "house.proto";
+import "mission.proto";
+import "model.proto";
+
+message BuyItemRequest {
+  uint32 id = 1;
+  uint32 times = 2;
+}
+message BuyItemResponse {
+  uint32 last_num = 1;
+  int64 last_res1 = 2;
+  int64 last_res2 = 3;
+}
+message CharacterCrystalExchangeRequest {
+  repeated CharacterCrystalExchangeRequest.ExchangeInfo infos = 1;
+  message ExchangeInfo {
+    uint32 id = 1;
+    uint32 num = 2;
+  }
+}
+message CharacterCrystalExchangeResponse {
+  uint32 gain_res = 1;
+  uint32 last_res = 2;
+}
+message CharacterCrystalRequest {
+  uint32 id = 1;
+  uint32 times = 2;
+}
+message CharacterCrystalResponse {
+  uint32 last_crys = 1;
+  uint32 last_res = 2;
+  uint32 count = 3;
+}
+message DailyStoreRecResponse {
+  repeated DailyStoreRecResponse.dailyProduct products = 1;
+  repeated ProductRec recs = 2;
+  int64 expire_unix = 3;
+  message dailyProduct {
+    uint32 id = 1;
+    uint32 cost = 2;
+    uint32 inc_val = 3;
+    uint32 num_limit = 4;
+  }
+}
+message DailyStoreRequest {
+  uint32 id = 1;
+  uint32 times = 2;
+}
+message DailyStoreResponse {
+  uint32 inc_val = 1;
+  int64 last_res1 = 2;
+  int64 last_res2 = 3;
+  uint32 count = 4;
+  uint32 next_cost = 5;
+}
+message PeriodProduct {
+  int64 expire = 1;
+  uint32 product_id = 2;
+}
+message ProductRec {
+  uint32 id = 1;
+  uint32 count = 2;
+  uint32 idx = 3;
+}
+message StoreRecResponse {
+  int64 expire_unix = 1;
+  repeated ProductRec soul_recs = 2;
+  repeated ProductRec guild_recs = 3;
+  repeated ProductRec vip_recs = 4;
+  repeated ProductRec period_recs = 5;
+  repeated PeriodProduct period_products = 6;
+  uint32 last_renew_times = 7;
+  repeated uint32 first_refill_recs = 8;
+  uint32 mf_status = 9;
+  repeated ProductRec house_day = 10;
+  repeated ProductRec house_week = 11;
+  repeated ProductRec house_ever = 12;
+}
+message StoreRequest {
+  uint32 id = 1;
+  uint32 times = 2;
+  uint32 idx = 3;
+}
+message StoreResponse {
+  repeated model.Prize prizes = 1;
+  int64 last_res1 = 2;
+  int64 last_res2 = 3;
+  uint32 count = 4;
+  repeated house.HouseMissionRec.Rec missions = 5;
+  repeated mission.EventMissionRec scenario_missions = 6;
+}
+message VIPStoreRenewResponse {
+  uint32 last_renew_times = 1;
+  repeated ProductRec vip_recs = 2;
+}

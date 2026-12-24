@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+package gacha;
+
+import "mission.proto";
+import "model.proto";
+
+message FreeGachaRec {
+  uint32 id = 1;
+  uint32 day_cnt = 2;
+  uint32 total_cnt = 3;
+}
+message GachaCharacter {
+  uint32 id = 1;
+  uint32 num = 2;
+  uint32 crystal_a = 3;
+  uint32 crystal_b = 4;
+  uint32 last_crystal_a = 5;
+}
+message GachaMachine {
+  uint32 id = 1;
+}
+message GachaPoolIdxRec {
+  uint32 idx = 1;
+  uint32 count = 2;
+}
+message GachaRec {
+  uint32 id = 1;
+  uint32 count = 2;
+  repeated GachaPoolIdxRec idx_recs = 3;
+  uint32 bonus_cnt = 4;
+  uint32 total_cnt = 5;
+  uint32 step_cnt = 6;
+  int64 end_unix = 7;
+  uint32 inspiration_val = 8;
+  uint32 inspiration_target = 9;
+  uint32 inspiration_need = 10;
+}
+message GachaRecResponse {
+  repeated GachaMachine macihines = 1;
+  repeated GachaRec recs = 2;
+  repeated FreeGachaRec free_gacha = 3;
+  repeated RouletteRec roulette_recs = 4;
+  repeated ScenarioCardGachaRec scenario_card_recs = 5;
+}
+message GachaRequest {
+  uint32 id = 1;
+  uint32 times = 2;
+  repeated GachaRequest.CostItem use_tickets = 3;
+  bool use_bonus = 4;
+  bool free = 5;
+  repeated mission.MissionRec missionrecs = 6;
+  message CostItem {
+    uint32 id = 1;
+    uint32 count = 2;
+  }
+}
+message GachaResponse {
+  repeated GachaCharacter gacha_chars = 1;
+  uint32 final_crystal_b = 2;
+  uint32 times = 3;
+  int64 gamept_free = 4;
+  int64 gamept_paid = 5;
+  repeated GachaResponse.Item remain_items = 6;
+  uint32 use_bonus_num = 8;
+  repeated StepPrize step_prizes = 9;
+  uint32 total_cnt = 10;
+  int64 friend_pt = 11;
+  uint32 extra_crystal = 12;
+  FreeGachaRec free_gacha = 13;
+  repeated mission.MissionRec missionrecs = 14;
+  uint32 inspiration_val = 15;
+  message Item {
+    uint32 id = 1;
+    uint32 count = 2;
+  }
+}
+message GetBlindBoxRequest {
+  uint32 id = 1;
+}
+message GetBlindBoxResponse {
+  RouletteRec.Disk disk = 1;
+}
+message InspirationRequest {
+  uint32 machine_id = 1;
+  uint32 char_id = 2;
+}
+message InspirationResponse {
+  uint32 inspiration_val = 1;
+  uint32 inspiration_target = 2;
+}
+message RouletteRec {
+  uint32 id = 1;
+  uint32 count = 2;
+  uint32 discount_cnt1 = 3;
+  uint32 discount_cnt2 = 4;
+  uint32 step_cnt = 5;
+  repeated RouletteRec.Disk disks = 7;
+  message Disk {
+    uint32 id = 1;
+    repeated RouletteRec.Disk.Item items = 2;
+    repeated uint32 blind_box_prize_kind = 3;
+    message Item {
+      uint32 id = 1;
+      uint32 count = 2;
+    }
+  }
+}
+message RouletteRequest {
+  uint32 id = 1;
+  uint32 disk_id = 2;
+  uint32 times = 3;
+  bool free = 4;
+}
+message RouletteResponse {
+  RouletteRec rec = 1;
+  repeated uint32 result_id = 2;
+  repeated RouletteResponse.Item items = 3;
+  repeated StepPrize step_prizes = 4;
+  FreeGachaRec free_gacha = 5;
+  int64 gamept_free = 6;
+  int64 gamept_paid = 7;
+  message Item {
+    uint32 id = 1;
+    uint32 count = 2;
+  }
+}
+message ScenarioCardGachaRec {
+  uint32 id = 1;
+  uint32 count = 2;
+  uint32 pity_cnt = 3;
+  uint32 discount_cnt1 = 4;
+  uint32 discount_cnt2 = 5;
+  uint32 step_cnt = 6;
+  uint32 wish_id = 7;
+  uint32 wish_cnt = 8;
+}
+message ScenarioCardGachaRequest {
+  uint32 id = 1;
+  uint32 times = 2;
+  bool free = 4;
+}
+message ScenarioCardGachaResponse {
+  ScenarioCardGachaRec rec = 1;
+  repeated model.Prize result_prizes = 2;
+  repeated model.Item items = 3;
+  repeated StepPrize step_prizes = 4;
+  FreeGachaRec free_gacha = 5;
+  int64 gamept_free = 6;
+  int64 gamept_paid = 7;
+}
+message ScenarioCardWishRequest {
+  uint32 id = 1;
+  uint32 wish_id = 2;
+}
+message StepPrize {
+  uint32 count = 1;
+  repeated model.Prize prize = 2;
+}

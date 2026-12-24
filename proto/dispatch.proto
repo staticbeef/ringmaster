@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package dispatch;
+
+import "model.proto";
+
+message Dispatch {
+  uint32 idx = 1;
+  uint32 room_id = 2;
+  int64 start_unix = 3;
+}
+message DispatchArea {
+  uint32 lv = 1;
+  uint32 exp = 2;
+  repeated DispatchArea.BonusMission bonus_missions = 3;
+  message BonusMission {
+    repeated DispatchArea.Mission missions = 1;
+    model.Prize prize = 2;
+  }
+  message Mission {
+    uint32 id = 1;
+    uint32 val = 2;
+  }
+}
+message DispatchCancelRequest {
+  uint32 idx = 1;
+}
+message DispatchReportRequest {
+  uint32 idx = 1;
+  bool force = 2;
+}
+message DispatchReportResponse {
+  repeated DispatchReportResponse.Report reports = 1;
+  model.Prize bonus_prize = 2;
+  int64 gamept_free = 3;
+  int64 gamept_paid = 4;
+  repeated model.Prize prizes = 5;
+  DispatchArea area = 6;
+  uint32 gain_exp = 7;
+  uint32 mission_times = 8;
+  message Report {
+    uint32 event = 1;
+    model.Prize prize = 2;
+    bool bonus = 3;
+  }
+}
+message GetDispatch {
+  repeated Dispatch dispatch = 1;
+  repeated DispatchArea area = 2;
+}
+message NewDispatchRequest {
+  uint32 idx = 1;
+  uint32 room_id = 2;
+}
+message NewDispatchResponse {
+  Dispatch dispatch = 1;
+}

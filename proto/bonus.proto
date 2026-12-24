@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package bonus;
+
+import "model.proto";
+
+message BonusRec {
+  uint32 id = 1;
+  uint64 sn = 2;
+  uint32 day = 3;
+  repeated model.Prize prize = 4;
+  int64 start_unix = 5;
+  uint32 re_sign_cnt = 6;
+}
+message GetHiddenCode {
+  string hidden_code = 1;
+}
+message GetLoginBonus {
+  BonusRec common = 1;
+  uint32 re_sign = 2;
+  repeated BonusRec sp = 3;
+  repeated BonusRec subscri = 4;
+  repeated SubscriptionResignBonus subscri_resign = 5;
+  uint32 bank_cnt = 6;
+  repeated BonusRec salmon = 7;
+}
+message GetPayloginBonusRequest {
+  uint32 id = 1;
+}
+message GetPayloginBonusResponse {
+  PayLoginBonus pay_login_bonus = 1;
+  repeated model.Prize prizes = 2;
+}
+message LoginBonusReSign {
+  BonusRec common = 1;
+  uint32 re_sign = 2;
+  int64 gamept_free = 3;
+  int64 gamept_paid = 4;
+}
+message PayLoginBonus {
+  uint32 id = 1;
+  uint32 sn = 2;
+  int64 start_unix = 3;
+  uint32 day = 4;
+}
+message SubscriptionResignBonus {
+  uint32 id = 1;
+  int64 expired = 2;
+  uint32 cnt = 3;
+}
+message TriggerItemRequest {
+  repeated uint32 id = 1;
+}
+message TriggerItemResponse {
+  repeated uint32 id = 1;
+}

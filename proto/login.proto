@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package login;
+
+
+message AccBinding {
+  AccInfo old = 1;
+  AccInfo new = 2;
+}
+message AccInfo {
+  string accname = 1;
+  string password = 2;
+  string token = 3;
+  uint32 platform = 4;
+}
+message AccResponse {
+  int64 code = 1;
+}
+message AuthResponse {
+  string token = 1;
+  uint64 id = 2;
+}
+message DmmCheckLoginRequest {
+  AccInfo acc_info = 1;
+  string onetime_token = 2;
+  uint32 viewer_id = 3;
+}
+message DmmGetUserIDRequest {
+  uint32 viewer_id = 1;
+  string onetime_token = 2;
+}
+message DmmGetUserIDResponse {
+  string user_id = 1;
+}
+message DmmTokenResponse {
+  string onetime_token = 1;
+  int64 accept_time = 2;
+}
+message DmmUpdateTokenRequest {
+  AccInfo acc_info = 1;
+}
+message GameLogin {
+  AuthResponse auth = 1;
+  string device = 2;
+  bool force = 3;
+  string c_device = 4;
+  uint32 area = 5;
+  uint32 channel = 6;
+  uint32 platform = 7;
+  uint64 c_data_ver = 8;
+}
+message GameLoginResponse {
+  string dcode = 1;
+  int64 expire = 2;
+  string token = 3;
+}
+message PinkcoreGetUserIDRequest {
+  string access_token = 1;
+}
+message PinkcoreGetUserIDResponse {
+  string user_id = 1;
+}
+message RefreshResponse {
+  int64 expire = 1;
+  string token = 2;
+}
+message UnauthorizedResponse {
+  string message = 1;
+}

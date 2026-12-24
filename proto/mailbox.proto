@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package mailbox;
+
+import "model.proto";
+
+message GetMailLuckyBagRequest {
+  uint64 sn = 1;
+  model.Prize prize = 2;
+}
+message GetMailLuckyBagResponse {
+  int64 version = 1;
+  uint64 sn = 2;
+  repeated model.Prize prizes = 3;
+}
+message GetMailPrizesRequest {
+  repeated uint64 sn = 1;
+}
+message GetMailPrizesResponse {
+  int64 version = 1;
+  repeated uint64 sn = 2;
+  repeated model.Prize prizes = 3;
+}
+message Mail {
+  uint64 sn = 1;
+  uint64 sender = 2;
+  uint32 text_id = 3;
+  string subject = 4;
+  string text = 5;
+  repeated model.Prize prizes = 6;
+  uint64 exp_secs = 7;
+  int64 rcv_unix = 8;
+  int64 ts = 9;
+  repeated string pra = 10;
+}
+message RemoveMailsRequest {
+  repeated uint64 sn = 1;
+}
+message RemoveMailsResponse {
+  int64 version = 1;
+  repeated uint64 sn = 2;
+}
+message SysMail {
+  uint32 id = 1;
+  uint32 text_id = 2;
+  string subject = 3;
+  string text = 4;
+  repeated model.Prize prizes = 5;
+  uint64 exp_secs = 6;
+  int64 start_unix = 7;
+  int64 end_unix = 8;
+  bool deprecated = 9;
+  string tag = 10;
+}

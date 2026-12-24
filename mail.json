@@ -1,0 +1,14 @@
+{
+  "help": "Each mail is sent once to every player, the next time they open the mailbox. Change a mail's id to send it again. Prize kinds: coins, gems, character, item (by item id), bag (a lucky bag id; pick-one bags open a picker). Format: ../specs/mail.md",
+  "mails": [
+    {
+      "id": "welcome-2",
+      "subject": "Welcome to the local server",
+      "text": "Everything in the shop is free here. Pick any ally you like from the gift below.",
+      "prizes": [
+        { "kind": "coins", "count": 100000 },
+        { "kind": "bag", "id": 60294 }
+      ]
+    }
+  ]
+}

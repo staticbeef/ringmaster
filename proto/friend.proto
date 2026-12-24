@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package friend;
+
+import "model.proto";
+
+message FriendApplicationRequest {
+  uint64 user_id = 1;
+}
+message FriendApplicationResponse {
+  uint32 code = 1;
+}
+message FriendGetPtRequest {
+  repeated uint64 friend_id = 1;
+}
+message FriendGetPtResponse {
+  uint32 pt = 1;
+  uint32 today_get_pt = 2;
+}
+message FriendGetRandList {
+  repeated model.UserBasicInfo infos = 1;
+}
+message FriendPermissionRequest {
+  uint64 applier = 1;
+}
+message FriendPermissionResponse {
+  uint32 code = 1;
+}
+message FriendRejectionRequest {
+  repeated uint64 applier = 1;
+}
+message FriendRejectionResponse {
+  repeated uint64 rejection_id = 1;
+}
+message FriendRemoveRequest {
+  repeated uint64 friend_id = 1;
+}

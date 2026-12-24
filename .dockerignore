@@ -1,0 +1,8 @@
+target
+data
+.git
+.env
+*.db
+*.db-*
+*.log
+codes.json

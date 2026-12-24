@@ -1,0 +1,25 @@
+{
+  "version": "5.6.0",
+  "number": "1",
+  "list": [
+    {
+      "language": 0,
+      "officialURL": "",
+      "updateURL": "",
+      "news": [
+        {
+          "Time": "2026/12/14",
+          "Type": 0,
+          "Title": "Welcome to the local server",
+          "Info": "<b><size=40><color=#820041>Offline play</color></size></b>\n\nThis game is running against a private local server. Contracts, Fusion and stages work offline.\n\nEdit <b>news.json</b> beside the server to change these notices, then restart the game."
+        },
+        {
+          "Time": "2026/12/14",
+          "Type": 0,
+          "Title": "Gifts for every Commander",
+          "Info": "Gems, gold, Memory Crystals and contract tickets have been topped up. Enjoy!"
+        }
+      ]
+    }
+  ]
+}

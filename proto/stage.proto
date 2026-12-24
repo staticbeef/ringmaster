@@ -1,0 +1,181 @@
+syntax = "proto3";
+
+package stage;
+
+import "house.proto";
+import "mission.proto";
+import "model.proto";
+import "save.proto";
+
+message BoxEventPartPrizeRequest {
+  uint32 chapter_id = 1;
+}
+message BoxEventPartPrizeResponse {
+  model.Prize prize = 1;
+}
+message ChapterPrizeRequest {
+  uint32 chapter_id = 1;
+  uint32 level = 2;
+}
+message ChapterPrizeResponse {
+  model.Prize prize = 1;
+}
+message CheckDoQuizPageRequest {
+  uint32 page_id = 1;
+}
+message CheckDoQuizPageResponse {
+  bool res = 1;
+  QuizPage page_rec = 2;
+}
+message DoQuizNodeRequest {
+  uint32 node_id = 1;
+  uint32 selection = 2;
+  uint32 team_idx = 3;
+}
+message DoQuizNodeResponse {
+  int64 node_sn = 1;
+}
+message DoStageRequest {
+  uint32 id = 1;
+  uint32 team_idx = 2;
+  uint32 pass_ticket_num = 3;
+  int64 ts = 4;
+  string r = 5;
+}
+message DoStageResponse {
+  string stage_sn = 1;
+  string k = 2;
+  string x = 3;
+  string z = 4;
+}
+message GetBoxEventInfo {
+  uint32 event_id = 1;
+  repeated GetBoxEventInfo.EventRec event_recs = 2;
+  message EventRec {
+    uint32 prize_count = 1;
+    uint32 prize_flag = 2;
+    save.Stage.ChapterRec chapter_recs = 3;
+  }
+}
+message GetMultiTeamStageRec {
+  uint32 event_id = 1;
+  repeated save.Stage.ChapterRec chapter_recs = 2;
+  repeated save.MultiTeamRec multiteam_recs = 3;
+}
+message GetPointEvent {
+  uint32 event_id = 1;
+  repeated save.Stage.ChapterRec chapter_recs = 2;
+}
+message GetQuizEventRec {
+  uint32 event_id = 1;
+  repeated QuizPage page_rec = 2;
+  repeated QuizScore score = 3;
+  repeated uint32 result = 4;
+}
+message GetTowerRec {
+  uint32 tower_id = 1;
+  save.Stage.ChapterRec chapter_recs = 2;
+}
+message GetVoteEventRec {
+  uint32 event_id = 1;
+  repeated VoteGroup group_rec = 2;
+  repeated save.Stage.ChapterRec chapter_recs = 3;
+  uint64 score_total = 4;
+}
+message MultiTeamPrizeRequest {
+  uint32 multiteam_id = 1;
+}
+message MultiTeamPrizeResponse {
+  model.Prize prize = 1;
+}
+message QuizNode {
+  uint32 node_id = 1;
+  uint32 node_flag = 2;
+  uint32 selection_id = 3;
+}
+message QuizNodeOverRequest {
+  int64 node_sn = 1;
+  StageOverRequest.BattleResult battle_result = 2;
+}
+message QuizNodeOverResponse {
+  repeated model.Prize prizes = 1;
+  bool is_win = 2;
+  uint32 flag = 3;
+  model.Item last_item = 4;
+  QuizScore score = 5;
+}
+message QuizPage {
+  uint32 page_id = 1;
+  uint32 now_node = 2;
+  repeated QuizNode node_rec = 3;
+}
+message QuizScore {
+  uint32 kind = 1;
+  uint32 score = 2;
+}
+message ReQuizQuestionRequest {
+  repeated uint32 question = 1;
+  repeated uint32 selection = 2;
+}
+message ReQuizQuestionResponse {
+  repeated QuizNode node_rec = 1;
+  repeated QuizScore score = 2;
+}
+message ResetMultiTeamStageRec {
+  uint32 multiteam_id = 1;
+  uint32 stage_id = 2;
+}
+message StageOverRequest {
+  string stage_sn = 1;
+  string h = 2;
+  StageOverRequest.BattleResult battle_res = 3;
+  repeated mission.MissionRec missionrecs = 4;
+  message BattleResult {
+    uint32 dead = 1;
+    uint32 attack_value = 2;
+    repeated StageOverRequest.BattleResult.CharInfo char_infos = 3;
+    repeated StageOverRequest.BattleResult.CharInfo enemy_infos = 4;
+    uint32 wave = 5;
+    uint32 hit_charidx = 6;
+    uint32 highest_damage = 7;
+    uint32 highest_dotdamage = 8;
+    repeated bool hash_valid = 9;
+    bool cheated = 10;
+    bool retreat = 11;
+    string h = 12;
+    string m = 13;
+    message CharInfo {
+      uint32 id = 1;
+      uint32 lv = 2;
+      uint32 rank = 3;
+      uint32 hp = 4;
+      uint32 atk = 5;
+      uint32 femdom_lv = 6;
+      uint32 potential_lv = 7;
+      uint32 potential_flag = 8;
+      uint32 hit_damage = 9;
+      int32 last_hp = 10;
+    }
+  }
+}
+message StageOverResponse {
+  bool first_clear = 1;
+  uint32 money = 2;
+  uint32 exp = 3;
+  uint32 bouns_money = 4;
+  repeated StageOverResponse.Prizes prizes = 5;
+  bool is_win = 6;
+  uint32 flag = 7;
+  repeated mission.MissionRec missionrecs = 8;
+  repeated house.HouseMissionRec.Rec house_missions = 9;
+  repeated mission.EventMissionRec scenario_missions = 10;
+  message Prizes {
+    uint32 idx = 1;
+    repeated model.Prize prizes_ = 2;
+  }
+}
+message VoteGroup {
+  uint32 grp_id = 1;
+  uint32 pic = 2;
+  uint32 score = 3;
+}

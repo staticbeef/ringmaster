@@ -1,0 +1,32 @@
+[package]
+name = "nuc-server"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+axum = "0.8"
+axum-server = { version = "0.7", features = ["tls-rustls-no-provider"] }
+flate2 = "1"
+getrandom = "0.3"
+prost = "0.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+postgres = "0.19"
+tokio-postgres-rustls = "0.13"
+webpki-roots = "0.26"
+rustls-pemfile = "2"
+argon2 = "0.5"
+sha2 = "0.10"
+tower-http = { version = "0.6", features = ["fs"] }
+
+[build-dependencies]
+prost = "0.13"
+prost-build = "0.13"
+protox = "0.8"
+
+[profile.release]
+overflow-checks = true

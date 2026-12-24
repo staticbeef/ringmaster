@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package energy;
+
+
+message EnergyCheck {
+  uint32 now_energy = 1;
+  int64 last_energy_rec = 2;
+}
+message EnergyChecks {
+  repeated EnergyCheck energys = 1;
+}

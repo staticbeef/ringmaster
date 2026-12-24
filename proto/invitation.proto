@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package invitation;
+
+import "model.proto";
+import "social.proto";
+
+message GetInvitationInfoResponse {
+  social.InvitationInfo info = 1;
+}
+message GetInvitationPrizeResponse {
+  repeated model.Prize prize = 1;
+  uint32 times = 2;
+}
+message InviteUserRequest {
+  string code = 1;
+}
+message InviteUserResponse {
+  uint32 res_code = 1;
+  uint64 invitee = 2;
+  social.InvitationInfo info = 3;
+}
+message ResetInvitationResponse {
+  int64 reset_end_unix = 1;
+}

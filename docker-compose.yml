@@ -1,0 +1,51 @@
+# nuc-server with a Postgres database, both on this PC.
+#
+#   1. copy .env.example to .env and set POSTGRES_PASSWORD (letters and digits)
+#   2. docker compose up -d --build
+#   3. docker compose logs -f server
+#
+# The folders ../local (keys, tables, patched bundles) and ../cdn (the CDN mirror) must exist,
+# as made by tools/setup.py. Admin commands:  docker compose run --rm server admin players
+# (stop the server first for the ones that change saves:  docker compose stop server).
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nuc
+      POSTGRES_DB: nuc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - nuc-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nuc -d nuc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  server:
+    build: .
+    image: nuc-server:1.0.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://nuc:${POSTGRES_PASSWORD}@db:5432/nuc
+    # server options go here, for example ["--unlocks", "off"] or, for a phone with the patched
+    # client, ["--lan-http", "8080"]
+    command: []
+    ports:
+      # this PC only. For other devices on the network, change 127.0.0.1 to 0.0.0.0.
+      - "127.0.0.1:8443:8443"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../local:/srv/nuc/local:ro
+      - ../cdn:/srv/nuc/cdn:ro
+      - nuc-data:/srv/nuc/server/data
+    stop_grace_period: 15s
+
+volumes:
+  nuc-db:
+  nuc-data:

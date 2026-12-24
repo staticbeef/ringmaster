@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+package goldfinger;
+
+import "bonus.proto";
+import "dispatch.proto";
+import "model.proto";
+
+message Add8bitsRequest {
+  uint32 event_id = 1;
+  uint32 figure_id = 2;
+}
+message AddPrizeRequest {
+  repeated model.Prize prizes = 1;
+}
+message GFAddCashItemRequest {
+  string order_id = 1;
+  uint32 product_id = 2;
+}
+message GFAddDispatchExpRequest {
+  uint32 room_id = 1;
+  uint32 exp = 2;
+}
+message GFAddDispatchExpResponse {
+  dispatch.DispatchArea area = 1;
+}
+message GFAddEnergyRequest {
+  uint32 kind = 1;
+  uint32 add_num = 2;
+}
+message GFAddGuildActivityRequest {
+  uint32 num = 1;
+}
+message GFChapterClear {
+  uint32 chapter_id = 1;
+  uint32 flag = 2;
+}
+message GFClearCharacterRequest {
+  repeated uint64 user_id = 1;
+  uint32 char_id = 2;
+  uint32 text_id = 3;
+  GFClearCharacterRequest.Setting lv_setting = 4;
+  GFClearCharacterRequest.Setting potential_setting = 5;
+  GFClearCharacterRequest.Setting rank_setting = 6;
+  GFClearCharacterRequest.Setting femdom_setting = 7;
+  GFClearCharacterRequest.Setting crystal_setting = 8;
+  message ExtraItem {
+    uint32 item_id = 1;
+    uint32 num = 2;
+  }
+  message Setting {
+    bool is_clear = 1;
+    bool is_return = 2;
+    uint32 prize_kind = 3;
+    uint32 extra_return_item_id = 4;
+  }
+}
+message GFGFSubscriptionResponse {
+  bonus.BonusRec rec = 1;
+}
+message GFGetLeaderboard {
+  uint32 event_id = 1;
+  int64 low = 2;
+  int64 high = 3;
+  uint32 channel = 4;
+}
+message GFMissionSetRequest {
+  uint32 id = 1;
+  uint32 val = 2;
+}
+message GFRemoveLeaderboardRank {
+  uint32 event_id = 1;
+  repeated uint64 user_id = 2;
+  uint32 channel = 3;
+}
+message GFSetBasic {
+  uint32 setkind = 1;
+  int64 setvalue = 2;
+}
+message GFSetBasicRespones {
+  uint32 setkind = 1;
+  int64 orivalue = 2;
+  int64 setvalue = 3;
+}
+message GFSetCharacterData {
+  uint32 charid = 1;
+  uint32 setkind = 2;
+  uint32 setvalue = 3;
+}
+message GFSetCharacterDataResponse {
+  uint32 charid = 1;
+  uint32 setkind = 2;
+  uint32 orivalue = 3;
+  uint32 setvalue = 4;
+}
+message GFSetGuild {
+  uint32 setkind = 1;
+  uint32 setvalue = 2;
+  string setstring = 3;
+}
+message GFSetGuildResponse {
+  uint32 setkind = 1;
+  uint32 orivalue = 2;
+  uint32 setvalue = 3;
+}
+message GFSetHexagonPoint {
+  uint32 event_id = 1;
+  uint32 map_id = 2;
+  uint32 point_id = 3;
+  uint32 set_flag = 4;
+}
+message GFSetItemData {
+  uint32 item_id = 1;
+  int64 exp_unix = 2;
+  uint32 setvalue = 3;
+}
+message GFSetItemDataRespones {
+  uint32 item_id = 1;
+  uint32 orivalue = 2;
+  uint32 setvalue = 3;
+}
+message GFSetLeaderboard {
+  uint32 event_id = 1;
+  uint64 score = 2;
+  int64 ts = 3;
+  uint32 channel = 4;
+}
+message GFSetPushPaybagRequest {
+  uint32 paybag_id = 1;
+  uint32 start_unix = 2;
+  repeated uint64 user_id = 3;
+}
+message GFSetPushPaybagResponse {
+  uint32 paybag_id = 1;
+  repeated GFSetPushPaybagResponse.ResponseError res_error = 2;
+  message ResponseError {
+    uint64 user_id = 1;
+    string error_info = 2;
+  }
+}
+message GFStageClearRequest {
+  repeated GFStageClearRequest.stage stages = 1;
+  message stage {
+    uint32 id = 1;
+    uint32 clear_flag = 2;
+  }
+}
+message GFSubscriptionRequest {
+  uint32 id = 1;
+}
+message NewMailRequest {
+  repeated model.Prize prizes = 1;
+  uint32 text_id = 2;
+  string subject = 3;
+  string text = 4;
+}
+message OpsReSignLoginBonusResponse {
+  bonus.BonusRec rec = 1;
+}

@@ -1,0 +1,141 @@
+syntax = "proto3";
+
+package moneyflow;
+
+import "bonus.proto";
+import "model.proto";
+
+message AccumulateCostRec {
+  uint32 id = 1;
+  uint32 total_pt = 2;
+  repeated uint32 prize_pts = 3;
+}
+message CheckPaymentRequest {
+  uint32 cash_id = 1;
+  string product_id = 2;
+}
+message CheckPaymentResponse {
+  string status = 1;
+  string serinus = 2;
+}
+message ClaimAllPhaseStageRequest {
+  uint32 group_id = 1;
+}
+message ClaimAllPhaseStageResponse {
+  repeated model.Prize prizes = 1;
+  PhasePackGroupInfo group = 2;
+}
+message ClaimPhaseStageRequest {
+  uint32 group_id = 1;
+  uint32 stage = 2;
+}
+message ClaimPhaseStageResponse {
+  repeated model.Prize prizes = 1;
+  PhasePackGroupInfo group = 2;
+}
+message DmmCheckPaymentRequest {
+  uint32 item_id = 1;
+}
+message DmmCheckPaymentResponse {
+  string status = 1;
+  string k = 2;
+}
+message DmmPaymentRequest {
+  uint32 item_id = 2;
+  string item_name = 3;
+}
+message DmmPaymentRewardRequest {
+  string payment_id = 1;
+  bytes body = 2;
+  string h = 3;
+}
+message ExchangePoint {
+  string token = 1;
+  uint32 product_id = 2;
+  string accname = 3;
+}
+message ExchangePointResponse {
+  string result = 1;
+  string reason = 2;
+  int64 paid_point = 3;
+  int64 free_point = 4;
+  uint32 point = 5;
+  uint32 paybag_kind = 6;
+  uint32 paybag_buytimes = 7;
+  string transaction_sn = 8;
+  repeated AccumulateCostRec accumulate_cost = 9;
+  bool retry = 10;
+  repeated bonus.PayLoginBonus pay_login_bonus = 11;
+}
+message GetAccumulateCostRequest {
+  uint32 id = 1;
+  repeated uint32 pts = 2;
+}
+message GetAccumulateCostResponse {
+  AccumulateCostRec rec = 1;
+  repeated GetAccumulateCostResponse.Prize prizes = 2;
+  message Prize {
+    uint32 pt = 1;
+    repeated model.Prize prizes = 2;
+  }
+}
+message GetChannelPointRequest {
+  uint32 channel = 1;
+  string token = 2;
+}
+message GetChannelPointResponse {
+  string result = 1;
+  string reason = 2;
+  int64 point = 3;
+}
+message MarkPhasePackSeenRequest {
+  repeated uint32 group_ids = 1;
+}
+message MarkPhasePackSeenResponse {
+}
+message NewPushPayBagRequest {
+  repeated uint32 point = 1;
+}
+message NewPushPayBagResponse {
+  repeated PushPayBag recs = 1;
+}
+message PayBag {
+  uint32 point = 1;
+  uint32 buytimes = 2;
+  int64 end_unix = 3;
+}
+message PaymentRetry {
+  string transaction_sn = 1;
+  string accname = 2;
+}
+message PaymentRewardRequest {
+  uint32 cash_id = 1;
+  string aegithalos = 2;
+}
+message PhasePackGroupInfo {
+  uint32 group_id = 1;
+  bool bought = 2;
+  int64 buy_off_unix = 3;
+  int64 reward_off_unix = 4;
+  repeated PhasePackStageInfo stages = 5;
+  bool is_new = 6;
+}
+message PhasePackInfoRequest {
+}
+message PhasePackInfoResponse {
+  repeated PhasePackGroupInfo groups = 1;
+}
+message PhasePackStageInfo {
+  uint32 stage = 1;
+  uint32 cond = 2;
+  bool unlocked = 3;
+  bool claimed = 4;
+  uint32 progress = 5;
+  uint32 target = 6;
+}
+message PushPayBag {
+  uint32 point = 1;
+  uint32 buytimes = 2;
+  int64 start_unix = 3;
+  int64 extra_secs = 4;
+}

@@ -1,0 +1,287 @@
+syntax = "proto3";
+
+package save;
+
+import "activity.proto";
+import "alchemy.proto";
+import "bonus.proto";
+import "dispatch.proto";
+import "energy.proto";
+import "house.proto";
+import "jigsaw.proto";
+import "mailbox.proto";
+import "mission.proto";
+import "model.proto";
+import "moneyflow.proto";
+import "social.proto";
+
+message AchievementRec {
+  uint32 logindays = 1;
+  uint64 charges = 2;
+  uint32 dispatch_mission_times = 3;
+  uint64 paid_gacha_times = 4;
+}
+message Bag {
+  uint64 id = 1;
+  repeated Bag.Item items = 2;
+  repeated Bag.Character chars = 3;
+  jigsaw.JigsawSave jigsaw = 4;
+  repeated model.NegItem story_items = 5;
+  repeated model.NegItem trigger_items = 6;
+  repeated model.ScenarioCard scenario_cards = 7;
+  message Character {
+    uint32 id = 1;
+    uint32 flag = 2;
+    uint32 femdom_lv = 3;
+    uint32 femdom_exp = 4;
+    uint32 lv = 5;
+    uint32 exp = 6;
+    uint32 rank = 7;
+    uint32 potential_lv = 8;
+    uint32 potential_flag = 9;
+    uint32 style = 10;
+    uint32 crystal = 11;
+    uint32 crystal_buy = 12;
+  }
+  message Item {
+    uint32 id = 1;
+    uint32 qty = 2;
+    Bag.Item.Type type = 3;
+    int64 exp_unix = 4;
+    enum Type {
+      Resident = 0;
+      Limited = 1;
+    }
+  }
+}
+message Basic {
+  uint64 id = 1;
+  uint32 char_pic = 2;
+  string name = 3;
+  int64 money = 4;
+  int64 gamept_free = 5;
+  int64 gamept_paid = 6;
+  uint32 exp = 7;
+  uint32 lv = 8;
+  uint32 vip_lv = 9;
+  uint32 now_energy = 10;
+  int64 last_energy_rec = 11;
+  uint32 now_femdom = 12;
+  int64 last_femdom_rec = 13;
+  int64 friend_pt = 14;
+  int64 guild_pt = 15;
+  repeated TeamInfo teams = 17;
+  repeated MultiTeamInfo multi_teams = 27;
+  repeated Basic.EventExchangeRec event_exchange_recs = 18;
+  repeated Basic.NineBoxExchangeRec ninebox_exchange_recs = 28;
+  uint32 vip_exp = 19;
+  AchievementRec achievement = 20;
+  uint32 newhand_step = 21;
+  uint32 newhand_flag = 22;
+  uint32 background = 23;
+  int64 created = 24;
+  string intro = 25;
+  uint32 bgm = 26;
+  int64 last_login = 29;
+  uint32 home_ed_id = 30;
+  uint32 card_bg = 31;
+  uint32 card_frame = 32;
+  repeated bonus.PayLoginBonus pay_login_bonus = 33;
+  message EventExchangeRec {
+    uint32 id = 1;
+    uint32 score = 2;
+    repeated activity.EventExchangeInfo infos = 3;
+  }
+  message NineBoxExchangeRec {
+    uint32 id = 1;
+    repeated activity.NineBoxExchangeInfo infos = 3;
+  }
+}
+message CommonEventRec {
+  uint32 event_id = 1;
+  repeated Stage.ChapterRec chapter_recs = 2;
+  uint32 home_pic = 3;
+}
+message EventChapterRec {
+  uint32 event_id = 1;
+  repeated Stage.ChapterRec chapters = 2;
+}
+message EventPointRec {
+  uint32 event_id = 1;
+  repeated EventPointRec.StagePointRec rec = 2;
+  message StagePointRec {
+    uint32 stage_id = 1;
+    uint32 max_bonus = 2;
+  }
+}
+message EventSave {
+  repeated activity.HexagonMap hexagon_map_recs = 1;
+  repeated activity.Buildings buildings_recs = 2;
+  repeated activity.ItemColl item_coll_recs = 3;
+  repeated activity.MusicEventRec music_recs = 4;
+  repeated activity.ScenarioBoard scenario_board_recs = 5;
+  repeated activity.CatchMiniGameRec catch_recs = 6;
+  repeated activity.ScenarioChatListRec chat_list_recs = 7;
+  repeated activity.SokobanRec sokoban_recs = 8;
+  repeated activity.ShootingRec shooting_recs = 9;
+  repeated activity.ExploreRec explore_recs = 10;
+  repeated activity.EightBitsRec eight_bits_recs = 11;
+}
+message ExpiredGamePt {
+  repeated ExpiredGamePt.Rec free = 1;
+  repeated ExpiredGamePt.Rec paid = 2;
+  message Rec {
+    int64 point = 1;
+    int64 expired = 2;
+  }
+}
+message FundEventRec {
+  uint32 event_id = 1;
+  repeated Stage.ChapterRec chapter_recs = 2;
+  activity.FundStatusRec fund_rec = 3;
+}
+message GamePtExchangeRequest {
+  uint32 gamept_paid = 1;
+}
+message GamePtExchangeResponse {
+  int64 gamept_free = 1;
+  int64 gamept_paid = 2;
+}
+message GetItemNumRequest {
+  repeated model.Item items = 1;
+}
+message GetItemNumResponse {
+  repeated model.Item items = 1;
+}
+message House {
+  uint64 id = 1;
+  uint64 coins = 2;
+  uint32 mana = 3;
+  repeated house.HouseItem items = 4;
+  repeated house.HouseItem furnitures = 5;
+  repeated house.SpObject poses = 6;
+  repeated house.Room rooms = 7;
+  repeated house.Cloth clothes = 8;
+  uint32 hcount = 9;
+  uint32 now_energy = 10;
+  uint64 last_energy_rec = 11;
+  uint32 lv = 12;
+  repeated uint32 lv_rewarded = 13;
+  house.HouseMission mission = 14;
+  uint32 favorite_room = 15;
+}
+message KyoteiEventRec {
+  uint32 event_id = 1;
+  repeated uint32 kyotei_score = 2;
+  uint32 kyotei_flag = 3;
+  uint32 evt_flag = 4;
+  uint32 day_play = 5;
+  uint32 day_reward = 6;
+}
+message LoginRes {
+  Basic basic = 1;
+  Bag bag = 2;
+  Stage stage = 3;
+  social.Social social = 4;
+  dispatch.GetDispatch dispatch = 5;
+  alchemy.GetAlchemy alchemy = 6;
+  mission.MissionResponse mission = 7;
+  energy.EnergyCheck common_energy = 8;
+  activity.GetNowEvents now_events = 9;
+  repeated moneyflow.PayBag paybags = 10;
+  repeated moneyflow.PushPayBag push_paybags = 11;
+  repeated moneyflow.AccumulateCostRec accumulate_cost = 12;
+  House house = 13;
+  EventSave event_save = 14;
+}
+message MailBox {
+  uint64 id = 1;
+  int64 version = 2;
+  repeated mailbox.Mail mails = 3;
+}
+message MultiTeamInfo {
+  uint32 stage_id = 1;
+  repeated uint32 chars = 2;
+}
+message MultiTeamRec {
+  uint32 multiteam_id = 1;
+  uint32 progress_flag = 2;
+  uint32 prize_flag = 3;
+  repeated uint32 cost_turn = 4;
+  uint32 best_turn = 5;
+}
+message RankRewardRec {
+  uint32 event_id = 1;
+  uint32 flag = 2;
+}
+message SetBGM {
+  uint32 bgm_id = 1;
+}
+message SetBackground {
+  uint32 bg_id = 1;
+}
+message SetHomeEd {
+  uint32 home_ed_id = 1;
+}
+message SetIntro {
+  string intro = 1;
+}
+message SetName {
+  string name = 1;
+}
+message SetNameCard {
+  uint32 card_bg = 1;
+  uint32 card_frame = 2;
+}
+message SetNewHandFlag {
+  uint32 step = 1;
+  uint32 flag_idx = 2;
+}
+message SetPic {
+  uint32 pic_id = 1;
+}
+message Stage {
+  uint64 id = 1;
+  repeated Stage.ChapterRec main = 2;
+  repeated Stage.ChapterRec event = 3;
+  repeated Stage.ChapterRec box_event = 4;
+  Stage.ChapterRec tower = 5;
+  repeated EventChapterRec event_chapter_recs = 7;
+  repeated Stage.ChapterRec point_event = 8;
+  repeated Stage.MemoriesRec memories = 9;
+  repeated EventPointRec event_point = 11;
+  repeated MultiTeamRec multiteam_recs = 12;
+  repeated Stage.ChapterRec vote_event = 13;
+  FundEventRec fund_event = 14;
+  CommonEventRec common_event = 16;
+  KyoteiEventRec kyotei_event_recs = 17;
+  CommonEventRec map_event = 18;
+  RankRewardRec rank_event = 19;
+  message ChapterRec {
+    uint32 id = 1;
+    uint32 flag = 2;
+    repeated Stage.Rec stage_recs = 3;
+  }
+  message MemoriesRec {
+    uint32 memories_id = 1;
+    repeated uint32 stage_id = 2;
+  }
+  message Rec {
+    uint32 id = 1;
+    uint32 flag = 2;
+    uint32 item_unlock_flag = 3;
+  }
+}
+message TeamInfo {
+  uint32 idx = 1;
+  repeated uint32 chars = 2;
+  string name = 3;
+}
+message UseItemRequest {
+  model.Item item = 1;
+  model.Prize lucky_bag_prize = 2;
+}
+message UseItemResponse {
+  model.Item item = 1;
+  repeated model.Prize lucky_bag_prizes = 2;
+}

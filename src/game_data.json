@@ -1,0 +1,65 @@
+{
+  "_note": "Starting values and the few table values known so far, from specs/new_player_flow.md. Edit freely.",
+  "start": {
+    "money": 15000,
+    "energy": 60,
+    "femdom": 30,
+    "background": 60006,
+    "bgm": 2,
+    "card_bg": 60006,
+    "card_frame": 55001,
+    "items": [
+      [60006, 1], [62002, 1], [64501, 1], [55001, 1], [55002, 1],
+      [35403, 8], [29005, 3], [29003, 3], [29004, 3], [45004, 10],
+      [54001, 1], [54002, 1], [54003, 1], [54004, 1], [54005, 1], [54006, 1], [54007, 1],
+      [54008, 1], [54009, 1], [54010, 1], [54011, 1], [54012, 1], [54013, 1], [54014, 1],
+      [54015, 1], [54016, 1], [54017, 1], [54018, 1], [54019, 1]
+    ],
+    "chars": [
+      { "id": 12002, "crystal": 30 },
+      { "id": 12003, "crystal": 0 }
+    ],
+    "dispatch": [
+      { "mission": 1102, "val": 2, "item": 35106, "qty": 5 },
+      { "mission": 2103, "val": 2, "item": 35105, "qty": 5 },
+      { "mission": 3101, "val": 1, "item": 35108, "qty": 5 },
+      { "mission": 4101, "val": 1, "item": 35104, "qty": 5 },
+      { "mission": 5101, "val": 1, "item": 35109, "qty": 5 }
+    ],
+    "house": {
+      "furniture": 11,
+      "pose": 10001,
+      "pose_flag": 2,
+      "layout": [11, 5, 5],
+      "energy": 30
+    }
+  },
+  "energy_period_secs": 300,
+  "levels": [
+    { "lv": 1, "exp_to_next": 300, "energy_cap": 60 },
+    { "lv": 2, "exp_to_next": 400, "energy_cap": 62 }
+  ],
+  "rankup": [
+    { "from": 1, "money": 15000, "crystal": 30 }
+  ],
+  "stages": {
+    "101": { "energy": 3, "money": 72, "exp": 72, "first_gems": 100, "drops": [] },
+    "102": { "energy": 3, "money": 72, "exp": 72, "first_gems": 30, "drops": [] },
+    "103": { "energy": 3, "money": 72, "exp": 72, "first_gems": 30, "drops": [[21001, 2, 1]] },
+    "104": { "energy": 3, "money": 84, "exp": 84, "first_gems": 30, "drops": [[21001, 2, 1]] }
+  },
+  "tutorial": {
+    "gift_step": 11,
+    "gift_item": 35403,
+    "gift_qty": 8,
+    "gift_char": 12003,
+    "bonus_from_step": 12
+  },
+  "login_bonus": {
+    "common": [1, 1, 0, 8000],
+    "sp": [
+      { "id": 19900, "prize": [4, 2, 35101, 30] },
+      { "id": 19997, "prize": [2, 1, 1, 200] }
+    ]
+  }
+}

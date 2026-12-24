@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package alchemy;
+
+import "model.proto";
+
+message AlchemyDeleteOrderRequest {
+  repeated AlchemyOrder orders = 1;
+}
+message AlchemyDeleteOrderResponse {
+  repeated int64 deleted_sn = 1;
+}
+message AlchemyMix {
+  uint32 id = 1;
+  uint32 idx = 2;
+  uint32 target_num = 3;
+  uint32 completed = 4;
+  uint32 received = 5;
+  int64 complete_unix = 6;
+}
+message AlchemyOrder {
+  uint32 id = 1;
+  int64 sn = 2;
+}
+message AlchemyOrderRequest {
+  repeated AlchemyOrder orders = 1;
+}
+message AlchemyOrderResponse {
+  repeated model.Prize prizes = 1;
+  repeated int64 completed_sn = 2;
+  repeated model.Item items = 3;
+}
+message AutoAlchemyMixRequest {
+  repeated AutoAlchemyMixRequest.Mix mixs = 1;
+  message Mix {
+    uint32 id = 1;
+    uint32 num = 2;
+  }
+}
+message AutoAlchemyMixResponse {
+  repeated model.Item items = 1;
+}
+message CancelAlchemyMixRequest {
+  uint32 id = 1;
+  uint32 idx = 2;
+}
+message CancelAlchemyMixResponse {
+  repeated model.Item items = 2;
+}
+message GetAlchemy {
+  repeated AlchemyMix mixs = 1;
+  repeated AlchemyOrder orders = 2;
+  int64 order_complete_unix = 3;
+}
+message NewAlchemyMixRequest {
+  uint32 id = 1;
+  uint32 idx = 2;
+  uint32 target_num = 3;
+}
+message NewAlchemyMixResponse {
+  AlchemyMix mix = 1;
+  repeated model.Item items = 2;
+}
+message ReceiveAlchemyMixRequest {
+  repeated ReceiveAlchemyMixRequest.MixInfo infos = 1;
+  message MixInfo {
+    uint32 id = 1;
+    uint32 idx = 2;
+  }
+}
+message ReceiveAlchemyMixResponse {
+  repeated AlchemyMix mixs = 1;
+  repeated model.Item items = 2;
+}
+message UpdateAlchemyMixNumRequest {
+  uint32 id = 1;
+  uint32 idx = 2;
+  uint32 num = 3;
+}
+message UpdateAlchemyMixNumResponse {
+  AlchemyMix mix = 1;
+  repeated model.Item items = 2;
+}

@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package jigsaw;
+
+import "model.proto";
+
+message JigsawGetPrizeRequest {
+  uint32 id = 1;
+}
+message JigsawGetPrizeResponse {
+  JigsawRec rec = 1;
+  repeated model.Prize prizes = 2;
+}
+message JigsawRec {
+  uint32 id = 1;
+  uint32 flag = 2;
+}
+message JigsawSave {
+  repeated JigsawRec recs = 1;
+}
+message JigsawUnlockRequest {
+  uint32 id = 1;
+  uint32 piece_idx = 2;
+}
+message JigsawUnlockResponse {
+  JigsawRec rec = 1;
+  repeated model.Item items = 2;
+}

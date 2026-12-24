@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package guild;
+
+import "model.proto";
+
+message GetGuildRequest {
+  uint64 id = 1;
+  string name = 2;
+  int64 version = 3;
+}
+message GetGuildResponse {
+  Guild guild = 1;
+}
+message GetRandGuilds {
+  repeated GuildSimpleInfo infos = 1;
+}
+message Guild {
+  uint64 id = 1;
+  uint32 flag = 2;
+  string name = 3;
+  string bulletin = 4;
+  uint32 lv = 5;
+  uint32 pic_id = 6;
+  uint32 exp = 7;
+  repeated Guild.Member members = 8;
+  repeated uint64 tbd = 9;
+  int64 version = 10;
+  uint32 member_len = 11;
+  uint32 activity = 12;
+  uint32 prize_board_activity = 13;
+  int64 prize_board_end_unix = 14;
+  repeated Guild.Log logs = 15;
+  message Log {
+    uint32 kind = 1;
+    int64 created = 2;
+    repeated uint64 pra = 3;
+  }
+  message Member {
+    uint64 id = 1;
+    uint32 title = 2;
+    uint32 activity = 3;
+    uint32 rcv_activity = 4;
+    uint32 week_activity = 5;
+  }
+}
+message GuildAdjustmentRequest {
+  uint64 member_id = 1;
+  uint32 title = 2;
+}
+message GuildAdjustmentResponse {
+  uint32 code = 1;
+}
+message GuildApplicationRequest {
+  uint64 guild_id = 1;
+}
+message GuildApplicationResponse {
+  uint32 code = 1;
+}
+message GuildBreakUp {
+  uint32 code = 1;
+}
+message GuildGetActivityPrizesResponse {
+  repeated model.Prize prizes = 1;
+  uint32 last_get_activity = 2;
+}
+message GuildPermissionRequest {
+  repeated uint64 applier = 1;
+}
+message GuildPermissionResponse {
+  uint32 code = 1;
+  repeated uint64 members = 2;
+}
+message GuildRejectionRequest {
+  repeated uint64 applier = 1;
+}
+message GuildRejectionResponse {
+  repeated uint64 rejection_id = 1;
+}
+message GuildRemoveMemberRequest {
+  uint64 member_id = 1;
+}
+message GuildRemoveMemberResponse {
+  uint32 code = 1;
+}
+message GuildSetInfoRequest {
+  string bulletin = 1;
+  uint32 pic_id = 2;
+  bool audited = 3;
+}
+message GuildSimpleInfo {
+  uint64 id = 1;
+  uint32 pic_id = 2;
+  string name = 3;
+  uint32 lv = 4;
+  uint32 member_num = 5;
+  uint32 activity = 6;
+}
+message LeaveGuild {
+  uint32 code = 1;
+}
+message NewGuildRequest {
+  string name = 1;
+  string bulletin = 2;
+  uint32 pic_id = 3;
+  bool audit = 4;
+}
+message NewGuildResponse {
+  Guild guild = 1;
+  uint32 code = 2;
+}

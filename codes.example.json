@@ -1,0 +1,23 @@
+{
+  "help": "Copy to codes.json (or pass --codes FILE). Read on every redeem. A code matches without case or surrounding spaces and must not be all digits (the client refuses those). Each player can use a code once; the prizes arrive by mail. start and end are game-local time (UTC+8), \"YYYY-MM-DD HH:MM\", both optional. limit caps uses over all players (0 or missing: no cap). subject and text are optional. Prize kinds as in mail.json: coins, gems, character, item, bag. Format: ../specs/social.md section 8",
+  "codes": [
+    {
+      "code": "WELCOME",
+      "prizes": [
+        { "kind": "gems", "count": 3000 },
+        { "kind": "coins", "count": 100000 }
+      ]
+    },
+    {
+      "code": "WINTER2026",
+      "start": "2026-12-01 00:00",
+      "end": "2027-01-01 00:00",
+      "limit": 10,
+      "subject": "Winter code",
+      "text": "Pick any ally you like.",
+      "prizes": [
+        { "kind": "bag", "id": 60294 }
+      ]
+    }
+  ]
+}

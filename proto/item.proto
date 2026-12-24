@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package item;
+
+import "model.proto";
+
+message ScenarioCardFlagRequest {
+  uint32 id = 1;
+  uint32 flag_idx = 2;
+  bool set = 3;
+}
+message ScenarioCardRankUpRequest {
+  uint32 id = 1;
+  uint32 rank = 2;
+}
+message ScenarioCardRankUpResponse {
+  model.ScenarioCard scenario_card = 1;
+}
+message ScenarioCardWatchRequest {
+  uint32 id = 1;
+  uint32 rank = 2;
+}

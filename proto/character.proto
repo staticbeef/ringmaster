@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package character;
+
+import "model.proto";
+
+message EnhanceRequest {
+  uint32 id = 1;
+  repeated model.Item use_items = 2;
+}
+message EnhanceResponse {
+  uint32 lv = 1;
+  uint32 exp = 2;
+  int64 last_money = 3;
+  repeated model.Item last_items = 4;
+}
+message FemdomCGRequest {
+  uint32 id = 1;
+  uint32 room_idx = 2;
+}
+message FemdomCGResponse {
+  uint32 id = 1;
+  uint32 room_idx = 2;
+  uint32 code = 3;
+}
+message FemdomRequest {
+  uint32 id = 1;
+  uint32 room_idx = 2;
+  repeated model.Item use_items = 3;
+}
+message FemdomResponse {
+  uint32 code = 1;
+  uint32 femdom_lv = 2;
+  uint32 femdom_exp = 3;
+  uint32 last_femdom_pt = 4;
+  int64 last_femdom_rec = 5;
+  repeated model.Item last_items = 6;
+}
+message FemdomUnlockRequest {
+  uint32 id = 1;
+  uint32 room_idx = 2;
+  bool force_unlock = 3;
+}
+message FemdomUnlockResponse {
+  repeated model.Item last_items = 1;
+}
+message HotFlagRequest {
+  repeated HotFlagRequest.Info infos = 1;
+  message Info {
+    uint32 id = 1;
+    uint32 flag = 2;
+  }
+}
+message PotentialRequest {
+  uint32 id = 1;
+  uint32 level = 2;
+  repeated uint32 idx = 3;
+}
+message PotentialResponse {
+  uint32 potential_lv = 1;
+  uint32 potential_flag = 2;
+  int64 last_money = 3;
+  repeated model.Item last_items = 4;
+}
+message RankUpRequest {
+  uint32 id = 1;
+  uint32 rank = 2;
+}
+message RankUpResponse {
+  uint32 rank = 1;
+  uint32 last_crystal = 2;
+  int64 last_money = 3;
+  repeated model.Item last_items = 4;
+}
+message StyleRequest {
+  uint32 id = 1;
+  uint32 style = 2;
+}

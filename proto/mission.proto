@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package mission;
+
+import "model.proto";
+
+message EventMissionRec {
+  uint32 id = 1;
+  uint32 val = 2;
+  int64 endunix = 3;
+  int32 sn = 4;
+}
+message EventRecs {
+  repeated EventMissionRec rec = 1;
+  repeated uint32 flag = 2;
+}
+message MissionClearRequest {
+  repeated uint32 ids = 1;
+}
+message MissionClearResponse {
+  repeated uint32 ids = 1;
+  repeated model.Prize prizes = 2;
+  repeated EventMissionRec newmissions = 3;
+  int32 code = 4;
+}
+message MissionRec {
+  uint32 id = 1;
+  uint32 val = 2;
+}
+message MissionResponse {
+  StaticRecs static = 1;
+  EventRecs event = 2;
+  PeriodRecs dailly = 3;
+  PeriodRecs weekly = 4;
+  PeriodRecs monthly = 5;
+  PeriodRecs guild = 6;
+  EventRecs recall = 7;
+  ScanarioMissionSave scenario = 8;
+}
+message PeriodRecs {
+  repeated MissionRec rec = 1;
+  repeated uint32 flag = 2;
+  uint32 count = 3;
+  int64 endunix = 4;
+}
+message ScanarioMissionSave {
+  ScenarioMissionRec daily = 1;
+  ScenarioMissionRec event = 2;
+}
+message ScenarioMissionRec {
+  repeated EventMissionRec recs = 1;
+  repeated ScenarioMissionRec.Flag flags = 2;
+  uint32 clear_count = 3;
+  message Flag {
+    uint32 grp_idx = 1;
+    uint32 flag_val = 2;
+  }
+}
+message SetMissionRequest {
+  repeated MissionRec datas = 1;
+}
+message SetMissionResponse {
+  repeated MissionRec datas = 1;
+  int32 code = 2;
+}
+message StaticRecs {
+  repeated MissionRec rec = 1;
+  repeated uint32 flag = 2;
+}

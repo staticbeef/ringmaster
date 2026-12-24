@@ -1,0 +1,26 @@
+# saves, accounts, logs
+/data/
+
+# build output
+/target/
+
+*.log
+
+# keys and certificates live outside the repo (../local/tls); never commit any
+*.key
+*.pem
+*.crt
+
+# game files never go in the repo
+/cdn/
+*.apk
+
+# local redeem codes (codes.example.json shows the format)
+/codes.json
+
+# database files and local settings
+*.db
+*.db-wal
+*.db-shm
+*.db.lock
+.env

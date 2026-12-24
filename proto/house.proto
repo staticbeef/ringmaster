@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package house;
+
+import "model.proto";
+
+message Cloth {
+  uint32 char_id = 1;
+  uint32 cloth_id = 2;
+}
+message Furniture {
+  uint32 id = 1;
+  int32 pos_x = 2;
+  int32 pos_y = 3;
+  int32 pos_z = 4;
+  uint32 flag = 5;
+}
+message FurnitureInteractRequest {
+  int32 id = 1;
+}
+message HouseHRequest {
+  uint32 charid = 1;
+  uint32 pose = 2;
+}
+message HouseHResponse {
+  uint32 count = 1;
+  repeated HouseMissionRec.Rec missions = 2;
+  uint64 last_house_coin = 3;
+}
+message HouseItem {
+  uint32 id = 1;
+  uint32 qty = 2;
+  uint32 flag = 3;
+}
+message HouseLvRewardRequest {
+  repeated uint32 lv = 1;
+}
+message HouseLvRewardResponse {
+  repeated uint32 lv = 1;
+  repeated model.Prize prizes = 2;
+}
+message HouseMission {
+  HouseMissionRec lv = 1;
+  HouseMissionRec daily = 2;
+  int64 daily_next_unix = 3;
+}
+message HouseMissionClearRequest {
+  repeated uint32 ids = 1;
+}
+message HouseMissionClearResponse {
+  repeated uint32 ids = 1;
+  repeated model.Prize prizes = 2;
+  int32 lv = 3;
+  uint32 last_interact_pt = 4;
+  int64 last_interact_rec = 5;
+}
+message HouseMissionRec {
+  repeated HouseMissionRec.Flag flags = 1;
+  repeated HouseMissionRec.Rec recs = 2;
+  uint32 clear_count = 3;
+  message Flag {
+    uint32 grp_idx = 1;
+    uint32 flag_val = 2;
+  }
+  message Rec {
+    uint32 id = 1;
+    uint32 now_val = 2;
+  }
+}
+message HouseMissionRecs {
+  repeated HouseMissionRec.Rec recs = 1;
+}
+message InteractRequest {
+  repeated model.Item use_items = 1;
+}
+message InteractResponse {
+  uint32 mana = 1;
+  uint32 h_count = 2;
+  uint32 last_interact_pt = 3;
+  int64 last_interact_rec = 4;
+  repeated HouseMissionRec.Rec missions = 5;
+  repeated model.Item last_items = 6;
+}
+message LearnRequest {
+  uint32 pose_id = 1;
+  uint32 char_id = 2;
+}
+message LearnResponse {
+  uint32 pose_id = 1;
+  uint32 char_id = 2;
+  uint64 last_coin = 3;
+  repeated model.Item items = 4;
+  repeated HouseMissionRec.Rec missions = 5;
+}
+message MakeRequest {
+  uint32 id = 1;
+  uint32 qty = 2;
+}
+message MakeResponse {
+  uint32 id = 1;
+  uint32 qty = 2;
+  uint64 last_coin = 3;
+  repeated model.Item items = 4;
+  repeated HouseMissionRec.Rec missions = 5;
+}
+message Room {
+  uint32 idx = 1;
+  uint32 char_id = 2;
+  repeated Furniture layout = 3;
+}
+message RoomLayoutRequest {
+  uint32 idx = 1;
+  repeated Furniture layout = 2;
+}
+message RoomLayoutResponse {
+  uint32 idx = 1;
+  repeated Furniture layout = 2;
+  repeated HouseMissionRec.Rec missions = 3;
+}
+message SetFavoriteRoomRequest {
+  int32 idx = 1;
+}
+message SetRoomCharRequest {
+  uint32 idx = 1;
+  uint32 char = 2;
+}
+message SetRoomCharResponse {
+  uint32 idx = 1;
+  uint32 char = 2;
+}
+message SpObject {
+  uint32 id = 1;
+  repeated uint32 flags = 2;
+}
+message UnlockRoomRequest {
+  uint32 idx = 1;
+}
+message UnlockRoomResponse {
+  uint32 idx = 1;
+  repeated HouseMissionRec.Rec missions = 2;
+  repeated model.Item items = 3;
+}

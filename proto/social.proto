@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package social;
+
+
+message Friend {
+  uint64 id = 1;
+  uint32 flag = 2;
+}
+message FriendsRec {
+  repeated Friend friends = 1;
+  repeated uint64 tbd = 2;
+  uint32 todat_get_pt = 3;
+}
+message InvitationInfo {
+  string code = 1;
+  uint64 invitee = 2;
+  repeated uint32 prize_num = 3;
+  repeated uint32 received_num = 4;
+  int64 reset_end_unix = 5;
+}
+message Social {
+  uint64 id = 1;
+  int64 version = 2;
+  uint64 guild_id = 3;
+  uint32 join_count = 4;
+  FriendsRec friends_rec = 5;
+}

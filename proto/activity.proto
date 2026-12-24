@@ -1,0 +1,638 @@
+syntax = "proto3";
+
+package activity;
+
+import "mission.proto";
+import "model.proto";
+
+message BranchUnlockRequest {
+  uint32 event_id = 1;
+  uint32 stage_id = 2;
+}
+message BranchUnlockResponse {
+  uint32 event_id = 1;
+  uint32 stage_id = 2;
+  uint32 flag = 3;
+  uint32 item_unlock_flag = 4;
+  uint32 item_num = 5;
+}
+message Buildings {
+  uint32 event_id = 1;
+  repeated uint32 building_lv = 2;
+}
+message BuildingsLvUpRequest {
+  uint32 event_id = 1;
+  uint32 building_id = 2;
+  uint32 building_lv = 3;
+}
+message BuildingsLvUpResponse {
+  uint32 building_id = 1;
+  uint32 building_lv = 2;
+  repeated model.Item items = 3;
+}
+message CatchMiniGameEndRequest {
+  uint32 event_id = 1;
+  uint32 stage_id = 2;
+  string sn = 3;
+  uint32 score = 4;
+}
+message CatchMiniGameEndResponse {
+  uint32 event_id = 1;
+  CatchMiniGameStageRec stage_rec = 2;
+  uint32 item_num = 3;
+  repeated mission.EventMissionRec scenario_missions = 4;
+}
+message CatchMiniGameRec {
+  uint32 event_id = 1;
+  repeated CatchMiniGameStageRec stage_recs = 2;
+}
+message CatchMiniGameStageRec {
+  uint32 stage_id = 1;
+  uint32 score = 2;
+}
+message CatchMiniGameStartRequest {
+  uint32 event_id = 1;
+  uint32 stage_id = 2;
+}
+message CatchMiniGameStartResponse {
+  uint32 event_id = 1;
+  uint32 stage_id = 2;
+  string sn = 3;
+  repeated CatchMiniGameStartResponse.DropItem drop_items = 4;
+  message DropItem {
+    uint32 kind = 1;
+    uint32 pra = 2;
+  }
+}
+message CommonSetHomePageRequest {
+  uint32 pageid = 1;
+  uint32 event_id = 2;
+}
+message CommonSetHomePageResponse {
+  uint32 pageid = 1;
+}
+message EightBitsAnimShownRequest {
+  uint32 event_id = 1;
+}
+message EightBitsAnimShownResponse {
+  uint32 event_id = 1;
+  bool first_time = 2;
+}
+message EightBitsRec {
+  uint32 event_id = 1;
+  repeated uint32 owned = 2;
+  repeated EightBitsSlot slots = 3;
+  bool unlock_anim_shown = 5;
+}
+message EightBitsSetLayoutRequest {
+  uint32 event_id = 1;
+  repeated EightBitsSlot slots = 2;
+}
+message EightBitsSetLayoutResponse {
+  uint32 event_id = 1;
+  repeated EightBitsSlot slots = 2;
+}
+message EightBitsSlot {
+  uint32 slot = 1;
+  uint32 id = 2;
+}
+message Event {
+  uint32 id = 1;
+}
+message EventExchangeInfo {
+  uint32 id = 1;
+  uint32 times = 2;
+}
+message EventExchangeRequest {
+  uint32 id = 1;
+  repeated EventExchangeInfo infos = 2;
+}
+message EventExchangeResponse {
+  repeated model.Prize prizes = 1;
+  repeated model.Item items = 2;
+  repeated EventExchangeInfo infos = 3;
+}
+message ExploreRec {
+  uint32 event_id = 1;
+  float pos_x = 2;
+  float pos_y = 3;
+  bool pos_set = 4;
+  repeated string seen_talks = 5;
+}
+message ExploreSavePositionRequest {
+  uint32 event_id = 1;
+  float pos_x = 2;
+  float pos_y = 3;
+}
+message ExploreSavePositionResponse {
+  uint32 event_id = 1;
+}
+message ExploreSeenTalkRequest {
+  uint32 event_id = 1;
+  string talk_id = 2;
+}
+message ExploreSeenTalkResponse {
+  uint32 event_id = 1;
+  string talk_id = 2;
+  bool first_time = 3;
+}
+message FundCallbackRequest {
+  uint32 event_id = 1;
+  uint32 location_id = 2;
+  uint32 speed = 3;
+}
+message FundCallbackResponse {
+  uint32 error_code = 1;
+  uint32 event_id = 2;
+  uint32 location_id = 3;
+  uint32 egg = 4;
+  uint32 ed_location_id = 5;
+  int64 last_res1 = 6;
+  int64 last_res2 = 7;
+  repeated model.Prize prizes = 8;
+  repeated model.Prize bonus = 9;
+}
+message FundLocInfoRec {
+  uint32 id = 1;
+  uint32 lv = 2;
+  uint32 storyegg = 3;
+  uint32 character = 4;
+  uint32 timeindex = 5;
+  int64 endtime = 6;
+}
+message FundLocationLvMaxRewardRequest {
+  uint32 event_id = 1;
+  repeated uint32 exchange_id = 2;
+}
+message FundLocationLvMaxRewardResponse {
+  uint32 error_code = 1;
+  uint32 event_id = 2;
+  repeated uint32 exchange_id = 3;
+  repeated model.Prize prizes = 4;
+}
+message FundLocationLvUpRequest {
+  uint32 event_id = 1;
+  uint32 location_id = 2;
+  uint32 location_lv = 3;
+}
+message FundLocationLvUpResponse {
+  uint32 error_code = 1;
+  uint32 event_id = 2;
+  uint32 location_id = 3;
+  uint32 locavion_lv = 4;
+  repeated model.Item items = 5;
+}
+message FundReadEggRequest {
+  uint32 egg_id = 1;
+}
+message FundReadEggResponse {
+  uint32 egg_id = 1;
+}
+message FundSendTeamRequest {
+  uint32 event_id = 1;
+  uint32 location_id = 2;
+  uint32 character_id = 3;
+  uint32 time_idx = 4;
+}
+message FundSendTeamResponse {
+  uint32 error_code = 1;
+  uint32 event_id = 2;
+  uint32 location_id = 3;
+  uint32 character_id = 4;
+  int64 end_time = 5;
+  uint32 egg = 6;
+}
+message FundStatusRec {
+  uint32 edlocationid = 1;
+  repeated uint32 storyflag = 2;
+  repeated uint32 readflag = 3;
+  repeated uint32 lv_max_reward = 4;
+  repeated FundLocInfoRec fund_info = 5;
+}
+message GetCommonLeaderBoard {
+  LeaderBoard lb = 1;
+  uint64 self_rank = 2;
+  int64 self_score = 3;
+  int64 self_ts = 4;
+}
+message GetKeyPraLeaderBoardRequest {
+  uint32 event_id = 1;
+  uint32 key_pra = 2;
+}
+message GetKeyPraLeaderBoardResponse {
+  LeaderBoard lb = 1;
+  uint64 self_rank = 2;
+  int64 self_score = 3;
+  int64 self_ts = 4;
+  uint32 self_val = 5;
+}
+message GetMakeItemTotalScoreRequest {
+  uint32 event_id = 1;
+}
+message GetMakeItemTotalScoreResponse {
+  uint64 total_score = 1;
+}
+message GetNineBoxRewardRequest {
+  uint32 event_id = 1;
+  uint32 box_id = 2;
+}
+message GetNineBoxRewardResponse {
+  model.Prize prizes = 1;
+  uint32 box_id = 2;
+  uint32 box_flag = 3;
+}
+message GetNowEvents {
+  repeated Event events = 1;
+}
+message GetRankRewardRecRequest {
+  uint32 event_id = 1;
+}
+message GetRankRewardRecResponse {
+  repeated RankListInfo info = 1;
+  uint32 flag = 2;
+}
+message GetRankRewardRequest {
+  uint32 event_id = 1;
+}
+message GetRankRewardResponse {
+  uint32 event_id = 1;
+  repeated RankRewardInfo rewards = 2;
+}
+message GetScoreLeaderBoardRequest {
+  uint32 event_id = 1;
+  uint32 key_pra = 2;
+}
+message GetScoreLeaderBoardResponse {
+  LeaderBoard lb = 1;
+}
+message GetVoteEventAllScore {
+  uint32 event_id = 1;
+  repeated VoteGroupScore vote_score = 2;
+}
+message HHHDataInfo {
+  uint32 idx = 1;
+  uint32 id = 2;
+}
+message HexagonMap {
+  uint32 event_id = 1;
+  uint32 map_id = 2;
+  uint32 now_point = 3;
+  repeated uint32 point_flag = 4;
+}
+message ItemColl {
+  uint32 event_id = 1;
+  repeated uint32 queue = 2;
+  uint32 finished_cnt = 3;
+  int64 now_item_start_unix = 4;
+  repeated ItemColl.LimitItemRec limit_items = 5;
+  message LimitItemRec {
+    uint32 id = 1;
+    uint32 cnt = 2;
+  }
+}
+message LeaderBoard {
+  uint32 event_id = 1;
+  repeated LeaderBoard.RankInfo ranks = 2;
+  message RankInfo {
+    uint64 user_id = 1;
+    int64 score = 2;
+    int64 ts = 3;
+    model.UserBasicInfo basic_info = 4;
+  }
+}
+message MakeItemEventRec {
+  uint32 event_id = 1;
+  MakeItemStageRec rec = 2;
+}
+message MakeItemGameEndRequest {
+  uint32 event_id = 1;
+  uint32 score = 2;
+  uint32 auto_count = 3;
+  string a = 4;
+  string b = 5;
+  string c = 6;
+  string d = 7;
+}
+message MakeItemGameEndResponse {
+  uint32 event_id = 1;
+  uint32 score = 2;
+  repeated model.Prize prizes = 3;
+  repeated model.Prize clear_prizes = 4;
+}
+message MakeItemGameStartRequest {
+  uint32 event_id = 1;
+  uint32 auto_count = 2;
+}
+message MakeItemGameStartResponse {
+  uint32 event_id = 1;
+  uint32 stage_id = 2;
+  uint64 sn = 3;
+}
+message MakeItemStageRec {
+  uint32 flag = 1;
+  uint32 best = 2;
+  uint64 total = 3;
+}
+message MusicEventRec {
+  uint32 event_id = 1;
+  uint64 music_total_score = 2;
+  repeated MusicStageRec music_recs = 3;
+  repeated MusicSkillRec sk_recs = 4;
+  uint32 star_flag = 5;
+}
+message MusicGetStarRewardRequest {
+  uint32 event_id = 1;
+}
+message MusicGetStarRewardResponse {
+  repeated model.Prize prizes = 1;
+  uint32 rewarded_score = 2;
+}
+message MusicSkillRec {
+  uint32 skill_id = 1;
+  uint32 lv = 2;
+}
+message MusicSkillUpRequest {
+  uint32 event_id = 1;
+  uint32 skill_id = 2;
+}
+message MusicSkillUpResponse {
+  uint32 skill_id = 1;
+  uint32 skill_lv = 2;
+  model.Prize item = 3;
+}
+message MusicStageEndRequest {
+  uint32 event_id = 1;
+  uint32 music_stage_id = 2;
+  uint64 sn = 3;
+  uint32 good = 4;
+  uint32 great = 5;
+  uint32 bonus = 6;
+  uint32 miss = 7;
+}
+message MusicStageEndResponse {
+  uint32 event_id = 1;
+  uint32 music_stage_id = 2;
+  uint32 score = 3;
+  uint64 total_score = 4;
+  repeated model.Prize prizes = 5;
+  model.Prize item = 6;
+}
+message MusicStageRec {
+  uint32 music_id = 1;
+  uint32 best_score = 2;
+  uint32 good = 3;
+  uint32 great = 4;
+  uint32 bonus = 5;
+  uint32 miss = 6;
+}
+message MusicStageStartRequest {
+  uint32 event_id = 1;
+  uint32 music_stage_id = 2;
+}
+message MusicStageStartResponse {
+  uint32 event_id = 1;
+  uint32 music_stage_id = 2;
+  uint64 sn = 3;
+}
+message NewItemCollRequest {
+  uint32 event_id = 1;
+  repeated uint32 coll_id = 2;
+  uint32 team_idx = 3;
+}
+message NewItemCollResponse {
+  ItemColl item_coll = 1;
+}
+message NineBoxExchangeInfo {
+  uint32 box_id = 1;
+  uint32 box_flag = 2;
+  repeated EventExchangeInfo infos = 3;
+  repeated HHHDataInfo hhhinfos = 4;
+}
+message NineBoxExchangeRequest {
+  uint32 event_id = 1;
+  uint32 box_id = 2;
+  repeated EventExchangeInfo infos = 3;
+}
+message NineBoxExchangeResponse {
+  repeated model.Prize prizes = 1;
+  repeated model.Item items = 2;
+  NineBoxExchangeInfo nine_box_info = 3;
+}
+message RankListInfo {
+  uint32 section = 1;
+  repeated RankListRec recs = 2;
+  uint64 self_score = 3;
+  uint64 self_rank = 4;
+  uint64 self_ts = 5;
+  uint32 rank_count = 6;
+}
+message RankListRec {
+  uint32 rank = 1;
+  uint32 score = 2;
+}
+message RankRewardInfo {
+  uint32 section = 1;
+  uint64 self_score = 2;
+  uint64 self_rank = 3;
+  repeated model.Prize prizes = 4;
+}
+message ReceiveItemCollRequest {
+  uint32 event_id = 1;
+  uint32 num = 2;
+  uint32 force_num = 3;
+}
+message ReceiveItemCollResponse {
+  ItemColl item_coll = 1;
+  repeated ReceiveItemCollResponse.CollPrize coll_prizes = 2;
+  int64 last_res1 = 3;
+  int64 last_res2 = 4;
+  message CollPrize {
+    uint32 coll_id = 1;
+    model.Prize prize = 2;
+    uint32 bonus_num = 3;
+  }
+}
+message RemoveItemCollRequest {
+  uint32 event_id = 1;
+  uint32 queue_idx = 2;
+}
+message RemoveItemCollResponse {
+  ItemColl item_coll = 1;
+}
+message RowingDailyRewardRequest {
+  uint32 event_id = 1;
+}
+message RowingDailyRewardResponse {
+  repeated model.Prize prizes = 1;
+}
+message RowingEndRequest {
+  uint32 event_id = 1;
+  uint32 stage_id = 2;
+  uint64 sn = 3;
+  uint32 time = 4;
+  uint32 bottle = 5;
+}
+message RowingEndResponse {
+  uint32 best_time = 1;
+  uint32 evt_flag = 2;
+  uint32 rowing_flag = 3;
+  repeated model.Prize prizes = 4;
+}
+message RowingStartRequest {
+  uint32 event_id = 1;
+  uint32 stage_id = 2;
+}
+message RowingStartResponse {
+  uint64 sn = 1;
+}
+message ScenarioBoard {
+  uint32 event_id = 1;
+  repeated ScenarioBoardPoint points = 2;
+}
+message ScenarioBoardPoint {
+  uint32 id = 1;
+  uint32 flag = 2;
+}
+message ScenarioBoardUnlockRequest {
+  uint32 event_id = 1;
+  uint32 point_id = 2;
+}
+message ScenarioBoardUnlockResponse {
+  ScenarioBoardPoint point = 1;
+  repeated mission.EventMissionRec scenario_missions = 2;
+}
+message ScenarioChatListRec {
+  uint32 event_id = 1;
+  repeated uint32 ids = 2;
+}
+message ScenarioChatListRequest {
+  uint32 event_id = 1;
+  uint32 id = 2;
+}
+message ScenarioChatListResponse {
+  uint32 event_id = 1;
+  uint32 id = 2;
+  repeated model.Item items = 5;
+}
+message SetVotePic {
+  uint32 grp_id = 1;
+  uint32 pic_id = 2;
+}
+message SetVoteScoreRequest {
+  uint32 event_id = 1;
+  uint32 grp_id = 2;
+  model.Prize vote_item = 3;
+}
+message SetVoteScoreResponse {
+  VoteGroupScore vote_grp = 1;
+  model.Prize item = 2;
+}
+message ShootingEndRequest {
+  uint32 event_id = 1;
+  uint32 level_id = 2;
+  string sn = 3;
+  uint32 score = 4;
+}
+message ShootingEndResponse {
+  uint32 event_id = 1;
+  ShootingStageRec stage_rec = 2;
+  uint32 star = 3;
+  repeated uint32 first_reach_stars = 4;
+  uint32 ticket_num = 5;
+  repeated mission.EventMissionRec scenario_missions = 6;
+  bool best_score_updated = 7;
+  repeated model.Prize prizes = 8;
+}
+message ShootingQuickRequest {
+  uint32 event_id = 1;
+  uint32 level_id = 2;
+  uint32 times = 3;
+}
+message ShootingQuickResponse {
+  uint32 event_id = 1;
+  uint32 level_id = 2;
+  uint32 ticket_num = 3;
+  uint32 star = 4;
+  repeated model.Prize prizes = 5;
+}
+message ShootingRec {
+  uint32 event_id = 1;
+  repeated ShootingStageRec stage_recs = 2;
+}
+message ShootingStageRec {
+  uint32 level_id = 1;
+  uint32 best_star = 2;
+  uint32 best_score = 3;
+}
+message ShootingStartRequest {
+  uint32 event_id = 1;
+  uint32 level_id = 2;
+}
+message ShootingStartResponse {
+  uint32 event_id = 1;
+  uint32 level_id = 2;
+  string sn = 3;
+}
+message SokobanEndRequest {
+  uint32 event_id = 1;
+  uint32 level_id = 2;
+  string sn = 3;
+  bool cleared = 4;
+}
+message SokobanEndResponse {
+  uint32 event_id = 1;
+  SokobanLevelRec level_rec = 2;
+  bool first_clear = 3;
+  repeated mission.EventMissionRec scenario_missions = 4;
+  repeated model.Prize prizes = 6;
+}
+message SokobanEntranceRec {
+  uint32 entrance_id = 1;
+  bool unlocked = 2;
+}
+message SokobanLevelRec {
+  uint32 level_id = 1;
+  bool cleared = 2;
+}
+message SokobanRec {
+  uint32 event_id = 1;
+  repeated SokobanEntranceRec entrance_recs = 2;
+  repeated SokobanLevelRec level_recs = 3;
+}
+message SokobanStartRequest {
+  uint32 event_id = 1;
+  uint32 level_id = 2;
+}
+message SokobanStartResponse {
+  uint32 event_id = 1;
+  uint32 level_id = 2;
+  string sn = 3;
+}
+message SokobanUnlockRequest {
+  uint32 event_id = 1;
+  uint32 entrance_id = 2;
+}
+message SokobanUnlockResponse {
+  uint32 event_id = 1;
+  SokobanEntranceRec entrance_rec = 2;
+  uint32 key_num = 3;
+}
+message UnlockHexagonPointRequest {
+  uint32 event_id = 1;
+  uint32 point_id = 2;
+}
+message UnlockHexagonPointResponse {
+  uint32 event_id = 1;
+  uint32 point_id = 2;
+  uint32 point_flag = 3;
+  repeated model.Prize prize = 4;
+  repeated model.Item last_item = 5;
+}
+message UpdateNowHexagonPoint {
+  uint32 event_id = 1;
+  uint32 point_id = 2;
+}
+message VoteGroupScore {
+  uint32 grp_id = 1;
+  uint64 score = 2;
+}
