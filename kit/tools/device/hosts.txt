@@ -8,3 +8,10 @@ ocf.tujauto.com
 paaypi.ebuajk.com
 # Blocked only, not served (no certificate needed): the Privacy page link opens it in the browser.
 l.hyenadata.com
+# Tracking and analytics kits inside the game (Adjust, Firebase, analytics). Blocked only as well:
+# without these lines the connections are refused, but the names are still looked up outside.
+app.adjust.com
+app.adjust.net.in
+app.adjust.world
+a.hyenadata.net
+firebaseinstallations.googleapis.com

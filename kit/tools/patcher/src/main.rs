@@ -5,6 +5,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod apk;
+mod axml;
 mod code;
 mod gui;
 mod sign;

@@ -4,6 +4,8 @@
 //! - `lib/arm64-v8a/libmain.so` becomes our helper, with the server's address, ports and key in
 //!   its settings block; the original is kept beside it as `libmain_orig.so`.
 //! - the account SDK's bundled host list says http instead of https.
+//! - Firebase's start-up provider is switched off in the manifest (`axml.rs`), so nothing reaches
+//!   out before the helper is loaded.
 //! - the old signature files are left out, entries that are stored without compression are
 //!   aligned, and the file is signed again (`sign.rs`).
 //!
@@ -22,6 +24,9 @@ const MARK: &[u8] = b"NUCCFG1:";
 const CFG_SIZE: usize = 1024;
 const LIB: &str = "lib/arm64-v8a/";
 const SDK_MARK: &[u8] = b"erolabs_domain_v1";
+const MANIFEST: &str = "AndroidManifest.xml";
+/// Firebase's start-up provider: it runs before the helper is loaded, so it is switched off.
+const EARLY_PROVIDER: &str = "com.google.firebase.provider.FirebaseInitProvider";
 
 /// Where the patched game connects.
 #[derive(Clone, Debug, PartialEq)]
@@ -409,6 +414,8 @@ fn patch_to(
         }
     }
     let (hosts_at, hosts_data) = hosts.ok_or("the account host list was not found in this APK")?;
+    let manifest_entry = list.iter().find(|e| e.name == MANIFEST).ok_or("this APK has no manifest")?;
+    let manifest = crate::axml::disable_provider(&unpack(manifest_entry, &raw(&mut f, manifest_entry)?)?, EARLY_PROVIDER)?;
 
     let total: u64 = list.iter().map(|e| e.csize as u64).sum();
     let file = File::create(part).map_err(|e| format!("cannot write {}: {e}", part.display()))?;
@@ -426,6 +433,9 @@ fn patch_to(
         if e.name == main {
             o.put(e, &orig, e.crc, e.usize, &packed)?;
             o.put(e, &main, crc32(&helper), helper.len() as u32, &pack(e.method, &helper))?;
+        } else if e.name == MANIFEST && manifest.is_some() {
+            let data = manifest.as_deref().expect("checked");
+            o.put(e, &e.name, crc32(data), data.len() as u32, &pack(e.method, data))?;
         } else if i == hosts_at {
             o.put(e, &e.name, crc32(&hosts_data), hosts_data.len() as u32, &pack(e.method, &hosts_data))?;
         } else {
