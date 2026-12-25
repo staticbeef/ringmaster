@@ -4,12 +4,14 @@
     python -I tools/make_bundle.py data <new folder> [--no-cdn] [--no-apk]
     python -I tools/make_bundle.py all  <new folder> [--no-cdn] [--no-apk]
 
-kit   Our own files, about 20 MB. Fine to attach to a release of the private repository.
-        SETUP.md, kit.sha256, the one-click start files, the patcher program
+kit   Our own files, about 37 MB zipped on Windows (Python is in it), about 10 MB elsewhere. Fine to attach to a release of the private repository.
+        SETUP.md with its pictures in guide/, kit.sha256, the one-click start files, the patcher program
         server/   the server program, news.json, mail.json, codes.example.json, README.md,
                   CHANGELOG.md, LICENSE, .env.example
         tools/    setup.py, play.py, serve.py, patch_apk.py, verify_pack.py and what they use
         local/    reruns.json, banners.json
+        python/   (Windows only) Python itself with the packages the tools need, so nothing has
+                  to be installed on the other PC. Fetched once from python.org into local/cache.
       --os windows (default) | linux | macos-arm | macos-intel picks the system the program is
       built for. Windows is built here; the others are built in a container (Docker), Linux in
       rust:1-bookworm, macOS in the cross-build image named by --image or NUC_MAC_IMAGE.
@@ -38,6 +40,8 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import urllib.request
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = ["nucenv.py", "setup.py", "play.py", "serve.py", "fetch_data.py", "cdn_files.txt", "verify_pack.py", "nuc_device.py", "swap_pin.py", "make_ca.py",
@@ -48,6 +52,11 @@ SERVER = ["news.json", "mail.json", "codes.example.json", "README.md", "CHANGELO
 LOCAL = ["reruns.json", "banners.json"]
 CLICK = ["Setup.cmd", "Play.cmd", "Start server.cmd", "Start server for phones.cmd", "Check files.cmd",
          "Download game data.cmd"]
+# The Python the Windows kit carries: python.org's embeddable package, checked against this
+# SHA-256. The packages are installed for exactly this version, whatever Python runs this tool.
+PY_VERSION = "3.11.9"
+PY_URL = f"https://www.python.org/ftp/python/{PY_VERSION}/python-{PY_VERSION}-embed-amd64.zip"
+PY_SHA256 = "009d6bf7e3b2ddca3d784fa09f90fe54336d5b60f0e0f305c37f400bf83cfd3b"
 UNIX = {"linux": None, "macos-arm": "aarch64", "macos-intel": "x86_64"}
 SECRET_ENDS = (".key", ".pem", "accounts.json", "players.json", "sdk.json", ".json.imported", ".db", ".db-wal",
                ".db-shm", ".env")
@@ -138,6 +147,60 @@ def build(system, crate, name):
     return exe
 
 
+def python_runtime(dest):
+    """python/ in a Windows kit: Python itself plus the packages of tools/requirements.txt, so the
+    one-click files run on a PC that has no Python. Refused if it carries this PC's folder names."""
+    cache = os.path.join(ROOT, "local", "cache")
+    os.makedirs(cache, exist_ok=True)
+    pack = os.path.join(cache, os.path.basename(PY_URL))
+    if not os.path.exists(pack):
+        print(f"fetching {PY_URL} ...")
+        urllib.request.urlretrieve(PY_URL, pack + ".part")
+        os.replace(pack + ".part", pack)
+    if hashlib.sha256(open(pack, "rb").read()).hexdigest() != PY_SHA256:
+        sys.exit(f"STOP: {pack} is not the file this tool expects (checksum differs); delete it and run again")
+    out = os.path.join(dest, "python")
+    with zipfile.ZipFile(pack) as z:
+        z.extractall(out)
+    site = os.path.join(out, "Lib", "site-packages")
+    minor = ".".join(PY_VERSION.split(".")[:2])
+    print("installing the Python packages into the kit ...")
+    pip = [sys.executable, "-m", "pip", "install", "--quiet", "--no-compile", "--disable-pip-version-check",
+           "--no-warn-conflicts", "--target", site, "--python-version", minor, "--platform", "win_amd64",
+           "--only-binary=:all:", "-r", os.path.join(ROOT, "tools", "requirements.txt")]
+    if subprocess.run(pip).returncode != 0:
+        sys.exit("pip could not install the packages for the kit")
+    # bin/ holds start programs that name the Python of this PC by its full path; nothing uses them.
+    shutil.rmtree(os.path.join(site, "bin"), ignore_errors=True)
+    for d, dirs, _ in os.walk(out):
+        for n in [n for n in dirs if n == "__pycache__"]:
+            shutil.rmtree(os.path.join(d, n))
+            dirs.remove(n)
+    # The ._pth file is the whole search path of this Python: its own library, then the packages.
+    pth = [n for n in os.listdir(out) if n.endswith("._pth")]
+    if len(pth) != 1:
+        sys.exit("the Python package has no ._pth file")
+    with open(os.path.join(out, pth[0]), "w", encoding="ascii", newline="\r\n") as f:
+        f.write(f"python{minor.replace('.', '')}.zip\n.\nLib\\site-packages\n")
+    home = os.path.expanduser("~")
+    words = {w.lower().encode() for word in (home, ROOT) for w in (word, word.replace("\\", "/"))}
+    for d, _, fs in os.walk(out):
+        for n in fs:
+            blob = open(os.path.join(d, n), "rb").read().lower()
+            if any(w in blob for w in words):
+                sys.exit(f"STOP: {os.path.join(d, n)} carries a folder name of this PC; do not share it")
+    check = subprocess.run([os.path.join(out, "python.exe"), "-I", "-c", "import cryptography, UnityPy, PIL"],
+                           capture_output=True, text=True)
+    if check.returncode != 0:
+        sys.exit("the kit's Python cannot load its packages:\n" + check.stderr)
+    shutil.rmtree(os.path.join(out, "__pycache__"), ignore_errors=True)
+    for d, dirs, _ in os.walk(out):
+        for n in [n for n in dirs if n == "__pycache__"]:
+            shutil.rmtree(os.path.join(d, n))
+            dirs.remove(n)
+    print(f"copied python/ (Python {PY_VERSION} with the packages of tools/requirements.txt)")
+
+
 def opt(name, default=None):
     a = sys.argv[1:]
     return a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else default
@@ -160,6 +223,7 @@ def kit(dest, system):
     shutil.copy2(patcher, os.path.join(dest, pname))
     print(f"copied {pname}")
     copy("SETUP.md", dest)
+    copy("guide", dest)
     for n in (CLICK if system == "windows" else ["start-server.sh", "download-data.sh"]):
         copy(n, dest)
     for n in SERVER:
@@ -169,6 +233,8 @@ def kit(dest, system):
     copy(os.path.join("tools", "device"), dest)
     for n in LOCAL:
         copy(os.path.join("local", n), dest, required=False)
+    if system == "windows":
+        python_runtime(dest)
 
 
 def data(dest):

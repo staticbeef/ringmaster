@@ -125,7 +125,8 @@ def main():
                        os.path.join(ROOT, "server", "target", "release", "nuc-server.exe")) if os.path.exists(p)]
     if not exe:
         print("\nNOTE: no server program found. Build it:  cd server  then  cargo build --release")
-    print("\nSetup done. To play:   python -I tools/play.py")
+    click = os.name == "nt" and os.path.exists(os.path.join(ROOT, "Play.cmd"))
+    print("\nSetup done. To play:   " + ("double-click Play.cmd" if click else "python -I tools/play.py"))
 
 
 if __name__ == "__main__":

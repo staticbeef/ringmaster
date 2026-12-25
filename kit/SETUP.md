@@ -27,14 +27,12 @@ You need Windows 10 or 11 and room on the disk for three things: the game conten
 13 GB), the emulator, and the game's own download inside the emulator (about 1.4 GB at the
 first start).
 
-### 1. Install the two programs
+### 1. Install the emulator
 
-- MuMu Player, the version that offers Android 15.
-- Python 3.11 or newer, from python.org. In its installer, tick "Add python.exe to PATH".
-  Without that tick nothing below can find Python.
+Install MuMu Player, the version that offers Android 15.
 
-You don't need anything else. The server is already built, and MuMu brings the tool that
-talks to the emulator.
+You don't need anything else. The server is already built, the kit carries the Python its
+tools run on, and MuMu brings the tool that talks to the emulator.
 
 ### 2. Unpack the kit
 
@@ -42,7 +40,9 @@ The kit is the small file for your system, for example `ringmaster-1.0.3-windows
 Unpack it anywhere, into a folder of its own. Don't rename the folders inside it.
 
 You should now see `Setup.cmd`, `Play.cmd`, `Ringmaster Patcher.exe`, this guide, and the
-folders `server` and `tools`.
+folders `server`, `tools` and `python`.
+
+![The unpacked kit folder](guide/01-kit-folder.png)
 
 ### 3. Add the game
 
@@ -56,13 +56,27 @@ Make a folder called `apk` next to `Setup.cmd` and put the file in it. It has to
 
 The content is about 13 GB. Part 2 has the two ways to get it. Do part 2 now and come back.
 
+With both in place the folder has two more entries, `apk` and `cdn`:
+
+![The kit folder with the game and its content added](guide/02-game-added.png)
+
 ### 4. Make the emulator
 
 1. In MuMu, create a new Android 15 instance and start it. Use a fresh one for this only.
-2. Open that instance's settings, switch on the root permission option (it was under "Other"
-   in the version tested), and restart the instance.
-3. Inside Android, open the root manager app (KernelSU in the version tested) and allow
-   "Shell" as a superuser.
+2. Open the instance's menu (the three dots at the top of its window) and choose
+   "Device Settings".
+
+   ![The emulator's menu with Device Settings](guide/03-emulator-menu.png)
+
+3. Go to "Developer options", switch "Enable root" on, and restart the instance. (This is
+   where it was in the version tested; other versions may have it on another page.)
+
+   ![Enable root under Developer options](guide/04-enable-root.png)
+
+4. Inside Android, open the root manager app (KernelSU in the version tested), go to
+   "Superuser" and allow "Shell". It should then show ROOT next to it.
+
+   ![Shell allowed as a superuser](guide/05-superuser-shell.png)
 
 Root is what lets the tools cut the game off from the internet. If you skip it, the next step
 stops and tells you so.
@@ -71,15 +85,17 @@ stops and tells you so.
 
 With the emulator running and showing its home screen, double-click `Setup.cmd`.
 
-It installs two Python packages and then works through five numbered steps: it finds the
+It works through five numbered steps: it finds the
 emulator, checks root, installs the game without starting it, makes your own keys in
 `local\tls`, and reads the game tables out of the content. That last step can take a while.
 
 When it works, the last lines are:
 
 ```
-Setup done. To play:   python -I tools/play.py
+Setup done. To play:   double-click Play.cmd
 ```
+
+![The setup window when it has finished](guide/06-setup-done.png)
 
 If it stops earlier, the last line says what to fix. Fix it and double-click `Setup.cmd`
 again; it only redoes what is still missing.
@@ -97,7 +113,13 @@ says:
 Ready: tap the title screen and log in.
 ```
 
+![The Play window with the Ready line](guide/07-play-ready.png)
+
 Only tap the game's title screen after that line. If you tap earlier, the login fails.
+
+The server window looks like this, with one line for every request the game makes:
+
+![The server window](guide/08-server-window.png)
 
 The very first start downloads about 1.4 GB inside the emulator. It comes from your own PC,
 so it is quick.
@@ -116,7 +138,7 @@ after the first download. So after your first session, close the game and run th
 PowerShell, in the kit folder:
 
 ```powershell
-python -I tools\patch_tables.py --push
+python\python.exe -I tools\patch_tables.py --push
 ```
 
 Then start with `Play.cmd` as usual. If the events' dates have passed, see "Events and dates"
@@ -156,7 +178,7 @@ everything is there it says `Done:` with the number of files, or `Everything is 
 run it again.
 
 These are plain downloads of the same public files the game asks for. No account is used and
-nothing is sent. The download needs Python and nothing else.
+nothing is sent. On Linux and macOS the download needs Python 3 and nothing else.
 
 Two things to know. The APK is not part of this download; get it as described in part 1.
 And `Check files.cmd` will tell you that `data.sha256` is not here, which is normal when you
@@ -286,6 +308,8 @@ xattr -d com.apple.quarantine server/nuc-server
 When you tap the title screen, a small page called "Local Server" opens. It is the server's
 own page; nothing leaves your network.
 
+![The Local Server sign-in page](guide/09-sign-in.png)
+
 Type a player name (letters, digits, `_` and `-`, up to 24 characters) and press Play. A new
 name starts a new save, an existing name loads its save. "Guest" starts a save without a name.
 
@@ -321,11 +345,11 @@ Look for the message you got.
 
 | What you see | What to do |
 | --- | --- |
-| `Python is not installed.` | Install Python from python.org and tick "Add python.exe to PATH". If it is installed, run the installer again, choose Modify and tick that box. |
+| `The python folder is missing.` | The kit was not unpacked completely. Unpack the zip again, into a new folder, and leave its folders where they are. |
 | `Run Setup.cmd once first.` | `Play.cmd` found no keys. Run `Setup.cmd` until it ends with "Setup done". |
 | `no emulator answers on adb` | Start the MuMu instance, wait for its home screen, run again. |
 | `more than one emulator is running` | Close the others, or put the right one in `local\device.json`, for example `{"device": "127.0.0.1:16384"}`. The port is 16384 plus 32 times the instance number in MuMu's multi-instance window. |
-| `adb has no root on the emulator.` | Part 1, step 4: root on, restart the instance, allow "Shell" in the root manager app. |
+| `adb has no root on the emulator.` | Part 1, step 4: "Enable root" on, restart the instance, allow "Shell" in the root manager app. |
 | `the game is not installed and apk/ does not hold exactly one .apk` | Put the 5.6.0 APK in the `apk` folder, and only that one. |
 | `no game content here yet` | Part 2: download the content or unpack the data package. |
 | `not enough room on this drive` | The download needs the free space it names. Make room and start it again. |
@@ -357,7 +381,7 @@ copy you received may already be over. To run them again, move the `start` dates
 a few days back, then run:
 
 ```powershell
-python -I tools\patch_tables.py --push
+python\python.exe -I tools\patch_tables.py --push
 ```
 
 and restart the server. `local\banners.json` holds the banners on the Bulletin board with
@@ -382,6 +406,8 @@ files and phones play without the reruns. (That is how the server behaves on a m
 | `Ringmaster Patcher.exe` | Part 4: makes a copy of the game that connects to a server you name. |
 | `server\` | The server program, `news.json` and `mail.json` (in-game news and mail, read again on every request), and `README.md` with every feature and option. After the first run, `data\` with the saves and the request log. |
 | `tools\` | The scripts behind the one-click files. |
+| `guide\` | The pictures of this guide. |
+| `python\` | Windows kit only: the Python those scripts run on, with its packages. Nothing is installed on your PC. |
 | `local\` | `reruns.json`, `banners.json`. After setup: `tls\` (your keys), `tables\`, `patched\`, `device.json`. |
 | `cdn\` | The game content, served by the server. |
 | `apk\` | The game, version 5.6.0. |
@@ -410,8 +436,10 @@ python -I tools\make_bundle.py kit C:\ringmaster-release\kit --zip
 python -I tools\make_bundle.py data C:\ringmaster-release\data
 ```
 
-The kit (about 20 MB) holds the server program, the patcher, the tools, the one-click files
-and this guide. These are our own files. `--os linux`, `--os macos-arm` and `--os macos-intel`
+The kit holds the server program, the patcher, the tools, the one-click files and this guide.
+These are our own files. The Windows kit (about 37 MB) also carries Python from python.org
+with the two packages the tools need, fetched into `local\cache` the first time; the other
+kits are about 10 MB. `--os linux`, `--os macos-arm` and `--os macos-intel`
 make the kit for another system (built in Docker; the macOS ones need a cross-build image,
 named with `--image`). `--zip` also writes the kit as one archive next to the folder.
 

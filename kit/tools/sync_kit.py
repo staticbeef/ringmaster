@@ -4,7 +4,7 @@ version control with the server.
     python -I tools/sync_kit.py
 
 The working copies stay where they are (next to server/); kit/ in the repository is a copy with
-the same layout: kit/SETUP.md, kit/*.cmd, kit/*.sh, kit/tools/... Files that are no longer part
+the same layout: kit/SETUP.md, kit/guide/, kit/*.cmd, kit/*.sh, kit/tools/... Files that are no longer part
 of the kit are removed from kit/. Game files, keys and analysis tools are never copied.
 """
 import os
@@ -22,7 +22,7 @@ def wanted():
     rels = ["SETUP.md", "start-server.sh", "download-data.sh", *mb.CLICK]
     rels += [os.path.join("tools", t) for t in mb.TOOLS]
     rels += [os.path.join("tools", n) for n in ("make_bundle.py", "sync_kit.py")]
-    for folder in (os.path.join("tools", "device"), os.path.join("tools", "patcher", "src")):
+    for folder in ("guide", os.path.join("tools", "device"), os.path.join("tools", "patcher", "src")):
         rels += [os.path.join(folder, n) for n in sorted(os.listdir(os.path.join(ROOT, folder)))]
     rels += [os.path.join("tools", "patcher", n) for n in ("Cargo.toml", "Cargo.lock")]
     return rels
