@@ -19,7 +19,7 @@ DEST = os.path.join(ROOT, "server", "kit")
 
 
 def wanted():
-    rels = ["SETUP.md", "start-server.sh", "download-data.sh", *mb.CLICK]
+    rels = ["SETUP.md", "Make packages.cmd", *mb.SHELL, *mb.CLICK]
     rels += [os.path.join("tools", t) for t in mb.TOOLS]
     rels += [os.path.join("tools", n) for n in ("make_bundle.py", "sync_kit.py")]
     for folder in ("guide", os.path.join("tools", "device"), os.path.join("tools", "patcher", "src")):

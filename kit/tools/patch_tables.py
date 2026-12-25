@@ -759,8 +759,21 @@ def set_text(env, name, fn):
     sys.exit(f'{name} not found')
 
 
+def device_ready():
+    """Stops with a plain message when the files cannot be copied to the device."""
+    if ':' in DEV:
+        subprocess.run([ADB, 'connect', DEV], capture_output=True)
+    state = subprocess.run([ADB, '-s', DEV, 'get-state'], capture_output=True, text=True).stdout.strip()
+    if state != 'device':
+        sys.exit('no emulator answers on adb: start MuMu Player, wait for its home screen, then run this again')
+    if subprocess.run([ADB, '-s', DEV, 'shell', 'ls', GAME_DATA], capture_output=True).returncode:
+        sys.exit('the game has not downloaded its files on this device yet: play once with Play.cmd,\n'
+                 'close the game, then run this again')
+
+
 def restore_original():
     import shutil
+    device_ready()
     android = sorted(glob.glob(os.path.join(mirror, 'bundle', '*', '*', 'Android')))[-1]
     if os.path.isdir(out_root):
         shutil.rmtree(out_root)
@@ -778,6 +791,8 @@ def restore_original():
 
 
 def main():
+    if push:
+        device_ready()
     banners = json.load(open(src, encoding='utf-8'))['banners'] if os.path.exists(src) else []
     schedule = json.load(open(reruns_src, encoding='utf-8')) if os.path.exists(reruns_src) else {}
     reruns = schedule.get('reruns', [])

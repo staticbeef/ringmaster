@@ -114,17 +114,20 @@ client (`specs/client_patch.md`): it listens on every address instead of `127.0.
 that port without TLS. Clients on the plain port get `http://` in the URLs the server hands out
 (CDN base, account SDK hosts). Without the option the server answers this PC only.
 
-`--unlocks` (default `on`) decides what a login gives: with `on`, the player is raised to the top
-level, owned allies are maxed and the main story is marked cleared, so every screen is open at
-once. With `off`, level, allies and story progress are earned by playing; the shop stays free and
-gems and shop materials stay full. Use `off` for a playthrough from a fresh account.
+`--unlocks` (default `off`) decides what a login gives: with `off`, level, allies and story
+progress are earned by playing; the shop stays free and gems and shop materials stay full. With
+`on`, the player is raised to the top level, owned allies are maxed and the main story is marked
+cleared, so every screen is open at once. A save raised that way stays raised when the server
+runs with `off` again.
 
 Then, from the folder that holds `server` and `tools`:
 
-1. `python -I tools\nuc_device.py`: network block, hosts, CA, port redirect, adb reverse. Before
-   every launch and after every MuMu restart.
-2. Launch the game.
-3. `python -I tools\swap_pin.py local\tls\pin_hex.txt` once the game is up, before the login.
+Double-click `Play.cmd`, before every launch and after every MuMu restart. It does three things
+in order:
+
+1. Network block, hosts, CA, port redirect, adb reverse.
+2. Launches the game.
+3. Swaps the server's key into the running game, before the login.
 
 ## Status
 

@@ -28,12 +28,12 @@ mod tests {
 
     #[test]
     fn passwords_verify_only_against_their_own_hash() {
-        let h = hash_password("pw");
-        assert!(h.starts_with("$argon2id$") && !h.contains("pw"));
-        assert!(verify_password("pw", &h));
+        let h = hash_password("a-long-password");
+        assert!(h.starts_with("$argon2id$") && !h.contains("a-long-password"));
+        assert!(verify_password("a-long-password", &h));
         assert!(!verify_password("other", &h));
-        assert!(!verify_password("pw", "pw"), "a plain stored value never verifies");
-        assert_ne!(hash_password("pw"), h, "salted");
+        assert!(!verify_password("a-long-password", "a-long-password"), "a plain stored value never verifies");
+        assert_ne!(hash_password("a-long-password"), h, "salted");
     }
 
     #[test]

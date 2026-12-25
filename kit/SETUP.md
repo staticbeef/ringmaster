@@ -17,7 +17,8 @@ Parts 6 and 7 (signing in, and what to do when something goes wrong) are for eve
 
 What has been tested: everything in parts 1 and 2 on Windows 11 with MuMu Player on Android 15.
 The patched game in part 4 has only been tested on an emulator, never on a real phone. The
-Linux server was started once in a clean container. The macOS programs were built and have
+Linux server was started once in a clean container, and `setup.sh` and `start-server.sh` were
+run once on Ubuntu 26.04 under WSL. The macOS programs were built and have
 never been run. The full 12.7 GB download in part 2 has been tried on a sample of files, not
 from start to finish.
 
@@ -40,7 +41,7 @@ The kit is the small file for your system, for example `ringmaster-1.0.3-windows
 Unpack it anywhere, into a folder of its own. Don't rename the folders inside it.
 
 You should now see `Setup.cmd`, `Play.cmd`, `Ringmaster Patcher.exe`, this guide, and the
-folders `server`, `tools` and `python`.
+folders `server`, `tools`, `python`, `guide` and `local`.
 
 ![The unpacked kit folder](guide/01-kit-folder.png)
 
@@ -134,12 +135,10 @@ swap don't survive a restart, and `Play.cmd` redoes both.
 
 The kit comes with a list of past events to run again (`local\reruns.json`) and banners for
 the Bulletin board. They need a few files copied onto the emulator, and that can only happen
-after the first download. So after your first session, close the game and run this in
-PowerShell, in the kit folder:
+after the first download. So after your first session, close the game and double-click
+`Push event files.cmd`. It ends with one `pushed` line for each file.
 
-```powershell
-python\python.exe -I tools\patch_tables.py --push
-```
+![The Push event files window when it has finished](guide/10-push-event-files.png)
 
 Then start with `Play.cmd` as usual. If the events' dates have passed, see "Events and dates"
 near the end.
@@ -160,6 +159,11 @@ APK step in part 1 too.
 To make sure nothing was lost on the way, double-click `Check files.cmd`. It should end with
 "all files are complete" for both the server kit and the game data.
 
+![The file check window](guide/12-check-files.png)
+
+(In the picture the content was downloaded, not unpacked from the data package, so only the
+server kit has a list to check against.)
+
 ### From the game's public download servers
 
 Double-click `Download game data.cmd`. On Linux and macOS run `./download-data.sh`.
@@ -171,6 +175,8 @@ It first shows how much is missing and asks before it starts:
 This downloads 12.73 GB from the game's public CDN (bb-download.pinkcore.net).
 Start? [Y/n]
 ```
+
+![The download window asking before it starts](guide/11-download-prompt.png)
 
 Press Enter. It shows its progress as it goes and checks every file when it arrives. You can
 close the window at any point and start it again later; it carries on where it stopped. When
@@ -209,6 +215,11 @@ This server will answer other devices on the network.
 RM1-AB9Q...
 ```
 
+Below the code comes the server's own banner. On a server for phones it says that passwords
+are required and that the network is open:
+
+![The server window when it answers the network](guide/13-server-for-phones.png)
+
 The long line that starts with `RM1-` is the server code. Send it to your friends, together
 with the game's APK. The code holds your address, the two ports and the server's
 public key. Nothing in it is secret.
@@ -232,12 +243,21 @@ You need three things: the kit for your computer (for the patcher in it), the ga
 (see part 1, step 3), and the server code from your host.
 
 1. Unpack the kit and start `Ringmaster Patcher.exe` (on Linux and macOS: `ringmaster-patcher`).
+
+   ![The patcher window](guide/14-patcher.png)
+
 2. Under "1 GAME FILE", press Browse and pick the APK, or drop the file on the window. It
    should say "not patched yet. Good to go."
 3. Press "Paste code" and paste the line your host sent. It answers "Filled in from the code."
    and the address, the ports and the key are filled in.
+
+   ![The patcher with the game file and the server code filled in](guide/16-patcher-filled.png)
+
 4. Press "Patch game". It takes a few seconds and ends with "The patched game is ready". The
    new file sits next to the original, with `-local` added to its name.
+
+   ![The patcher when the patched game is ready](guide/17-patcher-ready.png)
+
 5. On the phone, uninstall the original game if it is installed. The two cannot sit side by
    side.
 6. Copy the patched file to the phone and install it. Android will ask you to allow installs
@@ -275,7 +295,7 @@ or for another machine.
 In the unpacked folder:
 
 ```
-python3 -m pip install -r tools/requirements.txt
+./setup.sh
 ```
 
 ```
@@ -286,12 +306,17 @@ python3 -m pip install -r tools/requirements.txt
 ./start-server.sh --network
 ```
 
-The first line is needed once. The second is part 2 (skip it if you unpacked the data
+The first line is needed once. It puts the Python packages the tools use into a folder of
+their own, `.venv`, next to the scripts; nothing is added to the system's Python. Python 3
+itself has to be on the system. On Debian and Ubuntu it may stop and ask for one package
+first (`sudo apt install python3-venv`); install it and run `./setup.sh` again. The second is part 2 (skip it if you unpacked the data
 package). Leave out `--network` and the server answers this machine only.
 
 On its first start the server makes this machine's own keys in `local/tls` and reads the game
 tables out of the content, which can take a while. After that it prints its banner and a
 line with `ready` and its address.
+
+![The server started on Linux](guide/15-linux-server.png)
 
 The Linux program needs glibc 2.34 or newer (Ubuntu 22.04, Debian 12 and later).
 
@@ -334,10 +359,14 @@ the server, opens PowerShell in the `server` folder and runs:
 password and signs the name's devices out. The next password typed for the name becomes its
 new one, so sign in again soon after.
 
-By default every screen of the game is open from the start: top level, story cleared, allies
-maxed. For a normal playthrough from the beginning, the host starts with `--unlocks off`, for
-example `Play.cmd --unlocks off` from PowerShell. The shop is free and gems stay full either
-way.
+By default the game is a normal playthrough: you start from the beginning and earn your level, your
+allies' strength and the story by playing. The shop is free and gems stay full either way.
+
+To have every screen open from the start instead (top level, story cleared, owned allies
+maxed), the host starts with `Play unlocked.cmd` in place of `Play.cmd`, or
+`Start server for phones unlocked.cmd` for phones (on Linux and macOS:
+`./start-server.sh --unlocks on`). Every name that signs in while the server runs that way is
+raised, and stays raised afterwards: going back to `Play.cmd` does not take anything away.
 
 ## Part 7: if something goes wrong
 
@@ -378,19 +407,14 @@ Look for the message you got.
 This is for hosts. `local\reruns.json` lists which past events run and from when (game time,
 UTC+8). An event runs for its original length from the start date given, so the dates in the
 copy you received may already be over. To run them again, move the `start` dates to today or
-a few days back, then run:
-
-```powershell
-python\python.exe -I tools\patch_tables.py --push
-```
-
-and restart the server. `local\banners.json` holds the banners on the Bulletin board with
+a few days back, then double-click `Push event files.cmd` (on Linux and macOS:
+`./push-event-files.sh`) and restart the server. `local\banners.json` holds the banners on the Bulletin board with
 their own start and end dates.
 
-`--push` copies the changed files to the emulator. The game reads them before its own
+That file copies the changed files to the emulator. The game reads them before its own
 downloader runs, which is why a device without them hangs on "LOADING" when reruns are on. For
-a phone, connect it with USB debugging, set `NUC_DEVICE` to its adb serial and run the same
-command. If you would sooner skip all that for phones, stop the server, rename the folder
+a phone, connect it with USB debugging, set `NUC_DEVICE` to its adb serial and start the same
+file. If you would sooner skip all that for phones, stop the server, rename the folder
 `local\patched` to something else and start again: the server then hands out the unchanged
 files and phones play without the reruns. (That is how the server behaves on a machine where
 `Setup.cmd` never ran; it has not been tried on a real phone.)
@@ -400,9 +424,11 @@ files and phones play without the reruns. (That is how the server behaves on a m
 | Name | What it is |
 | --- | --- |
 | `Setup.cmd`, `Play.cmd` | Part 1: once per PC, and every time you play. |
+| `Play unlocked.cmd`, `Start server for phones unlocked.cmd` | The same as the files they are named after, with everything unlocked for whoever signs in (part 6). |
 | `Start server.cmd`, `Start server for phones.cmd` | The server alone: for this PC only, or for the network. |
 | `Download game data.cmd`, `Check files.cmd` | Part 2: download the content, check the packages. |
-| `start-server.sh`, `download-data.sh` | The same for Linux and macOS. |
+| `Push event files.cmd` | Copies the event and banner files to the emulator (part 1, step 7, and "Events and dates"). |
+| `start-server.sh`, `download-data.sh`, `setup.sh`, `push-event-files.sh` | The same for Linux and macOS. |
 | `Ringmaster Patcher.exe` | Part 4: makes a copy of the game that connects to a server you name. |
 | `server\` | The server program, `news.json` and `mail.json` (in-game news and mail, read again on every request), and `README.md` with every feature and option. After the first run, `data\` with the saves and the request log. |
 | `tools\` | The scripts behind the one-click files. |
@@ -429,12 +455,14 @@ There are two packages, and they unpack into the same folder. Use any new folder
 with room for it; the paths below are examples.
 
 ```powershell
-python -I tools\make_bundle.py kit C:\ringmaster-release\kit --zip
+& ".\Make packages.cmd" kit C:\ringmaster-release\kit --zip
 ```
 
 ```powershell
-python -I tools\make_bundle.py data C:\ringmaster-release\data
+& ".\Make packages.cmd" data C:\ringmaster-release\data
 ```
+
+`Make packages.cmd` is in the source folder, not in a kit.
 
 The kit holds the server program, the patcher, the tools, the one-click files and this guide.
 These are our own files. The Windows kit (about 37 MB) also carries Python from python.org

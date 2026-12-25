@@ -95,7 +95,7 @@ def main():
     try:
         import cryptography  # noqa: F401
     except ImportError:
-        sys.exit("Python package missing: run   python -m pip install -r tools/requirements.txt")
+        sys.exit("a Python package is missing: the kit's python folder is incomplete, unpack the kit again")
     tls = os.path.join(ROOT, "local", "tls")
     os.makedirs(tls, exist_ok=True)
     if os.path.exists(os.path.join(tls, "ca.crt")):
@@ -125,8 +125,7 @@ def main():
                        os.path.join(ROOT, "server", "target", "release", "nuc-server.exe")) if os.path.exists(p)]
     if not exe:
         print("\nNOTE: no server program found. Build it:  cd server  then  cargo build --release")
-    click = os.name == "nt" and os.path.exists(os.path.join(ROOT, "Play.cmd"))
-    print("\nSetup done. To play:   " + ("double-click Play.cmd" if click else "python -I tools/play.py"))
+    print("\nSetup done. To play:   double-click Play.cmd")
 
 
 if __name__ == "__main__":

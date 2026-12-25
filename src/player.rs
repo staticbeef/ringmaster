@@ -978,7 +978,8 @@ pub fn empty() -> Response {
 // Handlers.
 
 /// Whether login gives the progress unlocks: top player level, owned allies maxed and the main
-/// story marked cleared. `--unlocks off` leaves those to be earned; the free shop and the full
+/// story marked cleared. The server starts with them off (`--unlocks on` turns them on; the
+/// value here is only what tests see) and leaves those to be earned; the free shop and the full
 /// currencies stay either way.
 static UNLOCKS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
 

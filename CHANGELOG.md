@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `--unlocks` is `off` by default: level, allies and story are earned by playing. `--unlocks on`
+  (or `Play unlocked.cmd`, `Start server for phones unlocked.cmd`) opens everything at login as
+  before. Saves that were already raised keep what they have.
+- The Windows kit carries its own Python; nothing has to be installed besides the emulator.
+- Every step has a file to start: `Push event files.cmd`, `push-event-files.sh` and `setup.sh`
+  are new. `setup.sh` keeps the Python packages in `.venv` next to the scripts.
+- The setup guide has a picture for each step.
+
 ## 1.0.3 (2026-12-24)
 
 Accounts

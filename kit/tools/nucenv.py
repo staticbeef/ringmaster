@@ -52,7 +52,7 @@ def adb(*args, dev=None, check=True):
     try:
         r = subprocess.run([ADB, "-s", dev or DEV, *args], capture_output=True, text=True)
     except FileNotFoundError:
-        sys.exit(f"adb not found ({ADB}); run tools/setup.py or set \"adb\" in local/device.json")
+        sys.exit(f"adb not found ({ADB}); run Setup.cmd or set \"adb\" in local/device.json")
     if check and r.returncode:
         sys.exit(f"adb {' '.join(args)} failed: {r.stderr.strip()}")
     return r.stdout

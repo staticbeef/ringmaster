@@ -147,7 +147,7 @@ fn args() -> Args {
         codes: PathBuf::from("codes.json"),
         overlay: PathBuf::from("../local/patched"),
         reruns: PathBuf::from("../local/reruns.json"),
-        unlocks: true,
+        unlocks: false,
         lan_http: None,
         login_bg: PathBuf::from("../local/login_bg.jpg"),
         passwords_required: false,

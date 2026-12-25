@@ -1,5 +1,6 @@
 """Make the two packages a friend needs to run the local server.
 
+    (on Windows "Make packages.cmd" runs this with the same words after it)
     python -I tools/make_bundle.py kit  <new folder> [--zip] [--os <system>] [--image <image>]
     python -I tools/make_bundle.py data <new folder> [--no-cdn] [--no-apk]
     python -I tools/make_bundle.py all  <new folder> [--no-cdn] [--no-apk]
@@ -51,12 +52,14 @@ TOOLS = ["nucenv.py", "setup.py", "play.py", "serve.py", "fetch_data.py", "cdn_f
 SERVER = ["news.json", "mail.json", "codes.example.json", "README.md", "CHANGELOG.md", ".env.example", "LICENSE"]
 LOCAL = ["reruns.json", "banners.json"]
 CLICK = ["Setup.cmd", "Play.cmd", "Start server.cmd", "Start server for phones.cmd", "Check files.cmd",
-         "Download game data.cmd"]
+         "Download game data.cmd", "Push event files.cmd", "Play unlocked.cmd",
+         "Start server for phones unlocked.cmd"]
 # The Python the Windows kit carries: python.org's embeddable package, checked against this
 # SHA-256. The packages are installed for exactly this version, whatever Python runs this tool.
 PY_VERSION = "3.11.9"
 PY_URL = f"https://www.python.org/ftp/python/{PY_VERSION}/python-{PY_VERSION}-embed-amd64.zip"
 PY_SHA256 = "009d6bf7e3b2ddca3d784fa09f90fe54336d5b60f0e0f305c37f400bf83cfd3b"
+SHELL = ["start-server.sh", "download-data.sh", "setup.sh", "push-event-files.sh"]
 UNIX = {"linux": None, "macos-arm": "aarch64", "macos-intel": "x86_64"}
 SECRET_ENDS = (".key", ".pem", "accounts.json", "players.json", "sdk.json", ".json.imported", ".db", ".db-wal",
                ".db-shm", ".env")
@@ -224,7 +227,7 @@ def kit(dest, system):
     print(f"copied {pname}")
     copy("SETUP.md", dest)
     copy("guide", dest)
-    for n in (CLICK if system == "windows" else ["start-server.sh", "download-data.sh"]):
+    for n in (CLICK if system == "windows" else SHELL):
         copy(n, dest)
     for n in SERVER:
         copy(os.path.join("server", n), dest)

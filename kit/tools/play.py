@@ -1,6 +1,6 @@
 """Start everything and launch the game against the local server. Run it every time you play.
 
-    python -I tools/play.py [--no-launch] [server options, e.g. --unlocks off]
+    python -I tools/play.py [--no-launch] [server options, e.g. --unlocks on]
 
 1. Starts the local server in its own window if nothing listens on the port yet.
 2. Closes the game, then runs tools/nuc_device.py: network block, hosts, CA, port redirect. If the
@@ -36,7 +36,7 @@ def start_server(port, opts):
     if not exe:
         sys.exit("no server program: build it with  cd server  then  cargo build --release")
     if not os.path.exists(os.path.join(ROOT, "local", "tls", "server.key")):
-        sys.exit("no keys in local/tls: run  python -I tools/setup.py  first")
+        sys.exit("no keys in local/tls: run Setup.cmd first")
     flags = subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0
     subprocess.Popen([exe, "--port", str(port), *opts], cwd=sdir, creationflags=flags)
     for _ in range(30):

@@ -1,6 +1,6 @@
 """Start the local server by itself (no emulator steps), on Windows, Linux or macOS.
 
-    python -I tools/serve.py [--network] [server options, e.g. --unlocks off]
+    python -I tools/serve.py [--network] [server options, e.g. --unlocks on]
 
 1. Makes this machine's certificates and keys in local/tls if they are missing.
 2. Writes the game tables to local/tables if they are missing and the CDN mirror is here.
@@ -64,7 +64,8 @@ def main():
         try:
             import cryptography  # noqa: F401
         except ImportError:
-            sys.exit("Python package missing: run   python -m pip install -r tools/requirements.txt")
+            sys.exit("a Python package is missing: run ./setup.sh (Linux, macOS); on Windows the kit's python folder is\n"
+                     "incomplete, unpack the kit again")
         os.makedirs(tls, exist_ok=True)
         if not os.path.exists(os.path.join(tls, "ca.crt")):
             run("make_ca.py", tls)
@@ -74,7 +75,7 @@ def main():
         if os.path.isdir(os.path.join(ROOT, "cdn", "bb-download.pinkcore.net")):
             run("extract_tables.py")
         else:
-            sys.exit("no game content here yet: run  python -I tools/fetch_data.py  (or \"Download game data\") first,\n"
+            sys.exit("no game content here yet: run \"Download game data.cmd\" (./download-data.sh on Linux and macOS) first,\n"
                      "or unpack the game data package into this folder")
 
     sdir = os.path.join(ROOT, "server")
