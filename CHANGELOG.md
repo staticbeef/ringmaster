@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-24)
 
 - `--unlocks` is `off` by default: level, allies and story are earned by playing. `--unlocks on`
   (or `Play unlocked.cmd`, `Start server for phones unlocked.cmd`) opens everything at login as
