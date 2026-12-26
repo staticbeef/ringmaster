@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 (2026-12-26)
+
+- `Play.cmd` copies the event files to the emulator itself; the guide's "after the first
+  download" step is gone. On a fresh install the game's text stayed blank (the name box, buttons
+  that seemed to do nothing) until `Push event files.cmd` had run. Now the first start runs
+  without the event reruns and banners, and the next start copies their files before it
+  launches the game.
+
 ## 1.1.0 (2026-12-24)
 
 - `--unlocks` is `off` by default: level, allies and story are earned by playing. `--unlocks on`
