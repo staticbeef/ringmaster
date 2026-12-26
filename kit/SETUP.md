@@ -131,16 +131,19 @@ To stop, close the game, then press Ctrl+C in the server window. Your save is in
 Run `Play.cmd` again after every restart of the emulator or the game. The block and the key
 swap don't survive a restart, and `Play.cmd` redoes both.
 
-### 7. Once, after the first download: the event files
+### 7. The event files: Play.cmd copies them
 
 The kit comes with a list of past events to run again (`local\reruns.json`) and banners for
 the Bulletin board. They need a few files copied onto the emulator, and that can only happen
-after the first download. So after your first session, close the game and double-click
-`Push event files.cmd`. It ends with one `pushed` line for each file.
+after the game's first download, so `Play.cmd` does it for you:
 
-![The Push event files window when it has finished](guide/10-push-event-files.png)
+- On the very first start the server runs without these events and banners, and the Play
+  window says so. The game works as normal, just without them.
+- From the next start on, `Play.cmd` copies the files before it launches the game and says
+  `event files: copied ...` (or `already on the emulator`).
 
-Then start with `Play.cmd` as usual. If the events' dates have passed, see "Events and dates"
+So after your first session, close the game and the server window, then start with
+`Play.cmd` again to get the events. If the events' dates have passed, see "Events and dates"
 near the end.
 
 ## Part 2: get the game content
@@ -411,7 +414,8 @@ a few days back, then double-click `Push event files.cmd` (on Linux and macOS:
 `./push-event-files.sh`) and restart the server. `local\banners.json` holds the banners on the Bulletin board with
 their own start and end dates.
 
-That file copies the changed files to the emulator. The game reads them before its own
+That file copies the changed files to the emulator (`Play.cmd` also copies them whenever the
+emulator lacks them). The game reads them before its own
 downloader runs, which is why a device without them hangs on "LOADING" when reruns are on. For
 a phone, connect it with USB debugging, set `NUC_DEVICE` to its adb serial and start the same
 file. If you would sooner skip all that for phones, stop the server, rename the folder
@@ -427,7 +431,7 @@ files and phones play without the reruns. (That is how the server behaves on a m
 | `Play unlocked.cmd`, `Start server for phones unlocked.cmd` | The same as the files they are named after, with everything unlocked for whoever signs in (part 6). |
 | `Start server.cmd`, `Start server for phones.cmd` | The server alone: for this PC only, or for the network. |
 | `Download game data.cmd`, `Check files.cmd` | Part 2: download the content, check the packages. |
-| `Push event files.cmd` | Copies the event and banner files to the emulator (part 1, step 7, and "Events and dates"). |
+| `Push event files.cmd` | Rebuilds the event and banner files and copies them to the emulator ("Events and dates"). `Play.cmd` copies them by itself when they are missing (part 1, step 7). |
 | `start-server.sh`, `download-data.sh`, `setup.sh`, `push-event-files.sh` | The same for Linux and macOS. |
 | `Ringmaster Patcher.exe` | Part 4: makes a copy of the game that connects to a server you name. |
 | `server\` | The server program, `news.json` and `mail.json` (in-game news and mail, read again on every request), and `README.md` with every feature and option. After the first run, `data\` with the saves and the request log. |
