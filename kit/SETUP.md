@@ -8,7 +8,7 @@ Pick the part that fits you. You don't need to read the rest.
 
 | You want to | Read |
 | --- | --- |
-| Play on your own Windows PC, in the MuMu emulator | Part 1, then part 2 |
+| Play on your own Windows PC, in the MuMu emulator | Part 1 (step 3 sends you to part 2 and back) |
 | Play on your phone on a server a friend runs | Part 4 |
 | Run a server for friends' phones | Part 2, then part 3 |
 | Run only the server, on Linux or macOS | Part 5 |
@@ -195,6 +195,11 @@ downloaded the content yourself: the download tool has already checked every fil
 
 If the game's servers stop carrying a file one day, the tool names it at the end. The content
 then has to come from someone who has the data package.
+
+### When the content is in place
+
+Playing on your own PC: go back to part 1 and carry on with step 4, "Make the emulator".
+Running a server for friends' phones: go on to part 3.
 
 ## Part 3: run a server for friends
 
