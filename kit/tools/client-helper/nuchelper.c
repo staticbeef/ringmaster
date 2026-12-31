@@ -4,18 +4,24 @@
 // loader beside it as libmain_orig.so. Android loads us when the game asks for "main"; we set
 // things up and hand over to the real loader. What we do, all inside this one process:
 //
-// 1. Names. Every host name lookup answers 127.0.0.1, so nothing is ever looked up outside.
-// 2. Connections. A connection to 127.0.0.1 port 80 or 443 goes to the PC instead (its plain and
-//    TLS ports). Anything else that is not loopback or the PC is refused. Same for datagrams.
+// 1. Connections, through a kernel filter (seccomp) on every thread: each connect, sendmsg,
+//    sendmmsg and addressed sendto comes to us first. Port 80 or 443 of any address goes to the PC
+//    instead (its plain and TLS ports); the PC and loopback pass; everything else is refused.
+//    Same for datagrams, which are never redirected. No code is changed, which matters: AppGuard
+//    ends the game with "security policy violation [Code:00000006]" on a real arm64 phone when
+//    libc's code is rewritten (seen on a Pixel 8 Pro, 2026-12-31). Host names resolve normally.
+// 2. Fallback, only if the kernel filter cannot be put in place or is not seen working (e.g. an
+//    x86 emulator running arm64 code): libc's connection functions are rewritten as before, and
+//    every host name lookup answers 127.0.0.1, so nothing is looked up outside.
 // 3. Game data in memory, once the game has decrypted it:
 //    - the first of its built-in server keys is replaced by our server's key (as tools/swap_pin.py),
 //    - its first address loses the "s" of https, because a phone cannot be made to trust our CA.
 //
-// Settings (PC address, ports, key) are written into g_cfg by patch_apk.py. With no settings the
+// Settings (PC address, ports, key) are written into g_cfg by the patcher. With no settings the
 // helper still refuses every outside connection.
 //
-// Limits: only code that goes through libc is covered. Code that makes system calls directly is
-// not, and neither is anything outside this process.
+// Limits: anything outside this process is not covered. With the kernel filter, direct system
+// calls are covered too; in the fallback only code that goes through libc is.
 #include <jni.h>
 #include <android/log.h>
 #include <arpa/inet.h>
@@ -62,6 +68,7 @@ static void read_settings(void) {
 }
 
 // ---- connections ----------------------------------------------------------------------------
+static int g_kernel;  // 1 = the kernel filter is in place: names resolve normally, see filter()
 static int is_loopback(uint32_t ip_be) { return (ntohl(ip_be) >> 24) == 127; }
 
 // Decide what happens to an address. Returns 0 to let it through (maybe rewritten in out), -1 to refuse.
@@ -79,7 +86,16 @@ static int filter(const struct sockaddr *sa, socklen_t len, struct sockaddr_stor
             }
             return 0;
         }
-        return (g_host && in->sin_addr.s_addr == g_host) ? 0 : -1;
+        if (g_host && in->sin_addr.s_addr == g_host) return 0;
+        if (g_kernel && stream && g_host) {  // a real address of some host: its web ports go to the PC
+            uint16_t p = ntohs(in->sin_port);
+            if (p == 80 || p == 443) {
+                in->sin_addr.s_addr = g_host;
+                in->sin_port = htons(p == 80 ? g_http : g_https);
+                return 0;
+            }
+        }
+        return -1;
     }
     if (sa->sa_family == AF_INET6 && len >= sizeof(struct sockaddr_in6)) {
         struct sockaddr_in6 *in6 = (struct sockaddr_in6 *)out;
@@ -99,7 +115,17 @@ static int filter(const struct sockaddr *sa, socklen_t len, struct sockaddr_stor
             }
             return 0;
         }
-        return (v4 && g_host && ip == g_host) ? 0 : -1;
+        if (v4 && g_host && ip == g_host) return 0;
+        if (g_kernel && stream && g_host) {
+            uint16_t p = ntohs(in6->sin6_port);
+            if (p == 80 || p == 443) {
+                memcpy(a, mapped, 12);
+                memcpy(a + 12, &g_host, 4);
+                in6->sin6_port = htons(p == 80 ? g_http : g_https);
+                return 0;
+            }
+        }
+        return -1;
     }
     return 0;  // unix sockets, netlink, AF_UNSPEC (a datagram socket being disconnected)
 }
@@ -326,6 +352,143 @@ static void *patch_thread(void *arg) {
     return NULL;
 }
 
+// ---- kernel filter (seccomp) -------------------------------------------------------------------
+// Instead of rewriting libc (which AppGuard detects on a real arm64 phone: code 00000006), the
+// kernel stops every connect, sendmsg, sendmmsg and every sendto that carries an address, unless
+// it comes from our own system-call stub. The stopped call arrives here as SIGSYS; we apply
+// filter() and make the call ourselves through the stub, or refuse it. No code is changed, and
+// direct system calls are covered too. The filter holds for every thread and cannot be removed.
+#include <linux/audit.h>
+#include <linux/filter.h>
+#include <linux/seccomp.h>
+#include <signal.h>
+#include <stddef.h>
+#include <sys/prctl.h>
+#include <ucontext.h>
+
+#ifndef SYS_SECCOMP
+#define SYS_SECCOMP 1
+#endif
+
+long nuc_sys(long nr, long a, long b, long c, long d, long e, long f);
+extern char nuc_sys_svc[];
+__asm__(".text\n.p2align 2\n"
+        ".globl nuc_sys\n.hidden nuc_sys\n.type nuc_sys,%function\nnuc_sys:\n"
+        "  mov x8, x0\n  mov x0, x1\n  mov x1, x2\n  mov x2, x3\n  mov x3, x4\n  mov x4, x5\n  mov x5, x6\n"
+        ".globl nuc_sys_svc\n.hidden nuc_sys_svc\nnuc_sys_svc:\n"
+        "  svc #0\n  ret\n"
+        ".size nuc_sys, .-nuc_sys\n");
+
+static volatile int g_trapped;
+
+static long checked_msg(const struct msghdr *m) {
+    struct sockaddr_storage st;
+    return (m && m->msg_name && filter(m->msg_name, m->msg_namelen, &st, 0) < 0) ? -ENETUNREACH : 0;
+}
+
+static void on_sigsys(int sig, siginfo_t *si, void *ucv) {
+    (void)sig;
+    if (!si || si->si_code != SYS_SECCOMP) return;
+    ucontext_t *uc = (ucontext_t *)ucv;
+    unsigned long long *r = (unsigned long long *)uc->uc_mcontext.regs;
+    int saved = errno;
+    long ret;
+    struct sockaddr_storage st;
+    g_trapped = 1;
+    switch ((long)r[8]) {
+    case __NR_connect: {
+        const struct sockaddr *sa = (const struct sockaddr *)(uintptr_t)r[1];
+        socklen_t len = (socklen_t)r[2];
+        if (filter(sa, len, &st, 1) < 0) { ret = -ECONNREFUSED; break; }
+        int inet = sa && len >= sizeof(sa_family_t) && (sa->sa_family == AF_INET || sa->sa_family == AF_INET6);
+        ret = nuc_sys(__NR_connect, (long)r[0], inet ? (long)&st : (long)sa, (long)len, 0, 0, 0);
+        break;
+    }
+    case __NR_sendto: {
+        const struct sockaddr *sa = (const struct sockaddr *)(uintptr_t)r[4];
+        if (sa && filter(sa, (socklen_t)r[5], &st, 0) < 0) { ret = -ENETUNREACH; break; }
+        ret = nuc_sys(__NR_sendto, (long)r[0], (long)r[1], (long)r[2], (long)r[3], (long)r[4], (long)r[5]);
+        break;
+    }
+    case __NR_sendmsg:
+        ret = checked_msg((const struct msghdr *)(uintptr_t)r[1]);
+        if (!ret) ret = nuc_sys(__NR_sendmsg, (long)r[0], (long)r[1], (long)r[2], 0, 0, 0);
+        break;
+    case __NR_sendmmsg: {
+        struct mmsghdr *v = (struct mmsghdr *)(uintptr_t)r[1];
+        unsigned int n = (unsigned int)r[2];
+        ret = 0;
+        for (unsigned int i = 0; v && i < n && !ret; i++) ret = checked_msg(&v[i].msg_hdr);
+        if (!ret) ret = nuc_sys(__NR_sendmmsg, (long)r[0], (long)r[1], (long)r[2], (long)r[3], 0, 0);
+        break;
+    }
+    default:
+        ret = -ENOSYS;
+    }
+    r[0] = (unsigned long long)ret;
+    errno = saved;
+}
+
+// 0 = in place and seen working; below 0 = not in place (the caller falls back).
+static int kernel_filter(void) {
+    uint64_t ip = (uint64_t)(uintptr_t)nuc_sys_svc;
+    uint32_t lo = (uint32_t)ip, hi = (uint32_t)(ip >> 32);
+    if ((uint32_t)((ip + 4) >> 32) != hi) return -1;  // stub straddles a 4 GB line: not handled
+    struct sock_filter f[] = {
+        /*  0 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, arch)),
+        /*  1 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AUDIT_ARCH_AARCH64, 1, 0),
+        /*  2 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
+        /*  3 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr)),
+        /*  4 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_connect, 8, 0),
+        /*  5 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_sendmsg, 7, 0),
+        /*  6 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_sendmmsg, 6, 0),
+        /*  7 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_sendto, 1, 0),
+        /*  8 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
+        // sendto without an address goes to the peer connect() already checked
+        /*  9 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args) + 4 * 8),
+        /* 10 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 0, 0, 2),
+        /* 11 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args) + 4 * 8 + 4),
+        /* 12 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 0, 6, 0),
+        // our own stub may call; the kernel reports the svc address or the one after it
+        /* 13 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, instruction_pointer)),
+        /* 14 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, lo, 1, 0),
+        /* 15 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, lo + 4, 0, 2),
+        /* 16 */ BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, instruction_pointer) + 4),
+        /* 17 */ BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, hi, 1, 0),
+        /* 18 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_TRAP),
+        /* 19 */ BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
+    };
+    struct sock_fprog prog = {(unsigned short)(sizeof(f) / sizeof(f[0])), f};
+
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_sigaction = on_sigsys;
+    sa.sa_flags = SA_SIGINFO;
+    sigemptyset(&sa.sa_mask);
+    if (sigaction(SIGSYS, &sa, NULL)) { LOG("filter: no SIGSYS handler (errno %d)", errno); return -2; }
+    if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)) { LOG("filter: no_new_privs refused (errno %d)", errno); return -3; }
+    long r = syscall(__NR_seccomp, SECCOMP_SET_MODE_FILTER, SECCOMP_FILTER_FLAG_TSYNC, &prog);
+    if (r != 0) { LOG("filter: not installed (result %ld, errno %d)", r, errno); return -4; }
+
+    // Prove it: a datagram "connection" to a documentation address must come back refused by us.
+    g_trapped = 0;
+    int s = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    struct sockaddr_in t;
+    memset(&t, 0, sizeof(t));
+    t.sin_family = AF_INET;
+    t.sin_port = htons(9);
+    inet_pton(AF_INET, "192.0.2.1", &t.sin_addr);
+    int c = connect(s, (struct sockaddr *)&t, sizeof(t));
+    int e = errno;
+    if (s >= 0) close(s);
+    if (!g_trapped || c == 0) {
+        LOG("filter: installed but not seen working (trapped %d, connect %d, errno %d)", g_trapped, c, e);
+        return -5;
+    }
+    LOG("kernel filter in place (test connection refused, errno %d)", e);
+    return 0;
+}
+
 // ---- entry ----------------------------------------------------------------------------------
 JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
     read_settings();
@@ -334,13 +497,18 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
     LOG("helper start: PC %s, http %u, https %u, key %s", host, g_http, g_https, g_pin[0] ? "set" : "not set");
 
     int bad = 0;
-    bad |= hook("connect", my_connect) < 0;
-    bad |= hook("sendto", my_sendto) < 0;
-    bad |= hook("sendmsg", my_sendmsg) < 0;
-    bad |= hook("sendmmsg", my_sendmmsg) < 0;
-    bad |= hook("getaddrinfo", my_getaddrinfo) < 0;
-    hook("android_getaddrinfofornet", my_gai_fornet);
-    hook("android_getaddrinfofornetcontext", my_gai_forcontext);
+    g_kernel = 1;
+    if (kernel_filter() != 0) {
+        g_kernel = 0;
+        LOG("falling back to rewriting libc");
+        bad |= hook("connect", my_connect) < 0;
+        bad |= hook("sendto", my_sendto) < 0;
+        bad |= hook("sendmsg", my_sendmsg) < 0;
+        bad |= hook("sendmmsg", my_sendmmsg) < 0;
+        bad |= hook("getaddrinfo", my_getaddrinfo) < 0;
+        hook("android_getaddrinfofornet", my_gai_fornet);
+        hook("android_getaddrinfofornetcontext", my_gai_forcontext);
+    }
     if (bad) {
         // Without the connection filter the game could reach the real servers: do not start it.
         LOG("connection filter NOT in place: stopping the game");

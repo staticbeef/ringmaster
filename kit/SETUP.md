@@ -16,7 +16,8 @@ Pick the part that fits you. You don't need to read the rest.
 Parts 6 and 7 (signing in, and what to do when something goes wrong) are for everyone.
 
 What has been tested: everything in parts 1 and 2 on Windows 11 with MuMu Player on Android 15.
-The patched game in part 4 has only been tested on an emulator, never on a real phone. The
+The patched game in part 4 has been tested on one real phone (a Pixel 8 Pro on Android 14)
+and on an emulator. The
 Linux server was started once in a clean container, and `setup.sh` and `start-server.sh` were
 run once on Ubuntu 26.04 under WSL. The macOS programs were built and have
 never been run. The full 12.7 GB download in part 2 has been tried on a sample of files, not
@@ -243,7 +244,7 @@ router avoids that.
 
 ## Part 4: join a friend's server with your phone
 
-This part has only been tested on an emulator, not on a real phone. It needs an Android phone
+This part has been tested on one real phone, a Pixel 8 Pro on Android 14. It needs an Android phone
 (arm64, which is nearly every phone from the last years) and any computer to prepare the game
 on. Nothing has to be installed on the computer.
 
@@ -288,9 +289,11 @@ out changed event files that your phone doesn't have yet. That is the host's to 
 "Events and dates".
 
 The limits, plainly. On the emulator the game's network is blocked by the system itself. A
-phone has no such block. The patched game refuses outside connections from inside its own
-process, which covers ordinary code but not code that talks to the system directly. So read
-it as very likely contained, not guaranteed. On the phone, your password also travels
+phone has no such block. The patched game asks the phone's system to hold every connection it
+tries and refuses each one that isn't to the server, which covers everything inside the game,
+also code that talks to the system directly. It doesn't cover the phone's own name lookups, so
+your home network sees the names of the game's servers being looked up, but nothing connects to
+them. So read it as contained, though only tested on one phone. On the phone, your password also travels
 unencrypted across the home network, like everything else the patched game sends. Use it at
 home, with the server running, and don't tap links that leave the game.
 
