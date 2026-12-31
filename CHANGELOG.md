@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.2 (2026-12-31)
+
+- The patched game starts on a real phone. On arm64 phones it closed a few seconds after start
+  with "security policy violation has been detected! [Code:00000006]": the game's protection
+  noticed that the phone helper had changed the system library's code to hold back outside
+  connections. The helper now has the kernel hold every connection the game tries instead
+  (seccomp), with no code changed: ports 80 and 443 go to the server, everything else is
+  refused. That also covers code that talks to the system directly. Host names are looked up
+  normally now, so the home network sees the names, but nothing connects to them. Tested on a
+  Pixel 8 Pro with Android 14: download, login page, new account and title screen. Patch the
+  game again with the new patcher; patched on the same computer, it installs over the old one.
+
 ## 1.1.1 (2026-12-26)
 
 - `Play.cmd` copies the event files to the emulator itself; the guide's "after the first
